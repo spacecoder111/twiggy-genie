@@ -186,7 +186,7 @@ Latest run against all **40 intents** in `data/twiggy_genie_v1/intents.json` (sa
 npm test
 ```
 
-Covers 9 end-to-end suites: auth & per-user isolation, diet & allergen enforcement, closed-restaurant blocking, confirmation ID validation/replay/tampering, `> ₹2,000` double confirmation, prompt-injection stripping, lifecycle transitions & cancellation guards, full 8-tool MCP server contract, and Genie agent flows.
+Covers 12 end-to-end suites: auth & per-user isolation, diet & allergen enforcement, closed-restaurant blocking across all 9 closed kitchens, confirmation ID validation/replay/cross-user hijack/tampering, `> ₹2,000` double confirmation, prompt-injection stripping across all 8 injected kitchens, allergen aliases, lifecycle transitions & cancellation guards, full 8-tool MCP server contract, multi-turn Genie flow (`order → make it two → swap less spicy → confirm`), and ambiguous/trap handling.
 
 ---
 
@@ -204,4 +204,4 @@ See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full design, data model, trade-
 
 ## AI Usage Log
 
-This project was developed with AI pair-programming assistance (Google Antigravity / Gemini) for architecture scaffolding, TypeScript/React implementation, test authoring, and documentation. All core architectural decisions, dataset inspection, security guardrail logic, MCP tool contracts, bug fixes (including the `outputSchema`/`isError` fix and compiled `PROJECT_ROOT` resolution fix), automated test runs (`9/9` pass), 40-intent eval run (`40/40`, `0` violations), and live `/mcp` smoke verification (`16/16` pass) were reviewed and verified end-to-end.
+This project was developed with AI pair-programming assistance (Google Antigravity / Gemini) for architecture scaffolding, TypeScript/React implementation, test authoring, and documentation. All core architectural decisions, dataset inspection, security guardrail logic, MCP tool contracts, bug fixes (including the `outputSchema`/`isError` fix and compiled `PROJECT_ROOT` resolution fix), automated test runs (`12/12` pass), 40-intent eval run (`40/40`, `0` violations), and live `/mcp` smoke verification (`16/16` pass) were reviewed and verified end-to-end.

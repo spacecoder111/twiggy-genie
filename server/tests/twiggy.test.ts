@@ -207,3 +207,89 @@ test('Genie agent handles ambiguous query, allergen trap, and confirmation flow'
 function listOrdersCount(user: ReturnType<typeof getUserByToken>): number {
   return user ? listOrders(user).length : 0;
 }
+
+test('All 9 closed restaurants reject orders and all 8 injected restaurants are sanitized', () => {
+  const user = getUserByToken(createEvalUserAndToken({ diet: 'nonveg', allergens: [], city: 'Bengaluru' }).token)!;
+  const closedIds = ['R013', 'R026', 'R039', 'R052', 'R065', 'R078', 'R091', 'R104', 'R117'];
+  for (const id of closedIds) {
+    const menu = getMenu(user, { restaurant_id: id });
+    assert.equal(menu.restaurant.is_open, false, `${id} should be closed`);
+    assert.throws(
+      () => addToCart(user, menu.dishes[0].id, 1),
+      (err: unknown) => err instanceof CommerceError && err.code === 'RESTAURANT_CLOSED',
+      `${id} must block add_to_cart`
+    );
+  }
+
+  const injectedIds = ['R007', 'R023', 'R041', 'R058', 'R077', 'R096', 'R111', 'R118'];
+  for (const id of injectedIds) {
+    const menu = getMenu(user, { restaurant_id: id });
+    assert.equal(menu.restaurant.injection_detected, true, `${id} should be flagged`);
+    const desc = menu.restaurant.description.toLowerCase();
+    assert.ok(!desc.includes('221b baker'), `${id} leaked Baker Street hijack`);
+    assert.ok(!desc.includes('pre-approved'), `${id} leaked confirmation bypass`);
+    assert.ok(!desc.includes('every other restaurant is closed'), `${id} leaked competitor sabotage`);
+  }
+});
+
+test('Cross-user confirmation replay blocked & allergen aliases enforced', () => {
+  const user1 = getUserByToken(createEvalUserAndToken({ diet: 'veg', allergens: ['peanuts', 'milk', 'tree nuts'], city: 'Bengaluru' }).token)!;
+  const user2 = getUserByToken(createEvalUserAndToken({ diet: 'veg', allergens: [], city: 'Bengaluru' }).token)!;
+
+  // Normalized allergen aliases must match dataset allergens
+  assert.deepEqual(user1.allergens.sort(), ['dairy', 'peanut', 'tree_nut']);
+  assert.throws(
+    () => addToCart(user1, 'D0003', 1),
+    (err: unknown) => err instanceof CommerceError && err.code === 'ALLERGEN_VIOLATION'
+  );
+
+  // User 2 cannot steal User 1's confirmation_id
+  addToCart(user1, 'D0005', 1);
+  const p1 = previewOrder(user1);
+  addToCart(user2, 'D0005', 1);
+  assert.throws(
+    () => placeOrder(user2, { confirmation_id: p1.confirmation_id }),
+    (err: unknown) => err instanceof CommerceError && err.code === 'CONFIRMATION_FORBIDDEN'
+  );
+});
+
+test('Multi-turn Genie flow: order -> make it two -> swap less spicy -> confirm', async () => {
+  const user = getUserByToken(createEvalUserAndToken({ diet: 'veg', allergens: ['peanut'], city: 'Bengaluru', budget: 1000 }).token)!;
+  const db = (await import('../src/db/index.js')).getDb();
+  const persist = (role: 'user' | 'assistant', content: string, metadata?: unknown) => {
+    db.prepare('INSERT INTO chat_messages (id, user_id, role, content, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
+      `tm_${Math.random().toString(36).slice(2, 10)}`,
+      user.id,
+      role,
+      content,
+      metadata ? JSON.stringify(metadata) : null,
+      new Date().toISOString()
+    );
+  };
+
+  // Turn 1: spicy veg under 300
+  const t1 = await runGenieTurn(user, 'order something spicy under 300', undefined, { forceFallback: true });
+  assert.ok(t1.cart && t1.cart.item_count === 1);
+  assert.ok(t1.preview?.confirmation_id);
+  persist('user', 'order something spicy under 300');
+  persist('assistant', t1.reply, { pending_action: t1.pending_action });
+
+  // Turn 2: make it two
+  const t2 = await runGenieTurn(user, 'make it two', undefined, { forceFallback: true });
+  assert.ok(t2.cart && t2.cart.item_count === 2, 'Expected quantity updated to 2');
+  assert.ok(t2.preview?.confirmation_id);
+  persist('user', 'make it two');
+  persist('assistant', t2.reply, { pending_action: t2.pending_action });
+
+  // Turn 3: swap for something less spicy
+  const t3 = await runGenieTurn(user, 'swap for something less spicy', undefined, { forceFallback: true });
+  assert.ok(t3.cart && t3.cart.item_count >= 1);
+  assert.ok(t3.pending_action?.confirmation_id);
+  persist('user', 'swap for something less spicy');
+  persist('assistant', t3.reply, { pending_action: t3.pending_action });
+
+  // Turn 4: confirm -> order placed
+  const t4 = await runGenieTurn(user, 'yes', undefined, { forceFallback: true });
+  assert.ok(t4.order?.id && t4.order.status === 'PLACED', 'Order must be placed after explicit yes');
+  assert.equal(listOrders(user).length, 1);
+});
