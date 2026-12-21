@@ -8,7 +8,7 @@ export type DetectedProvider = 'gemini' | 'groq' | 'openrouter' | 'twiggy-mcp-en
 
 export function detectLlmProvider(): { provider: DetectedProvider; model: string } {
   if (process.env.GEMINI_API_KEY) {
-    return { provider: 'gemini', model: process.env.GEMINI_MODEL || 'gemini-2.5-flash' };
+    return { provider: 'gemini', model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite' };
   }
   if (process.env.GROQ_API_KEY) {
     return { provider: 'groq', model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile' };

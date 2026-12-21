@@ -134,8 +134,10 @@ function parseUserIntent(raw: string): ParsedIntent {
   const isUsual = /\b(my usual|usual|reorder|same as last|last order|pichla order)\b/i.test(low);
   const isGreeting = /^(hi|hello|hey|namaste|yo|hola|good morning|good afternoon|good evening)[!. ]*$/i.test(low);
 
-  const wantsSpicy = /\b(spicy|hot|teekha|tikha|masaledar|fiery|mirchi)\b/i.test(low) && !/\b(less spicy|not spicy|no spice|kam teekha|mild)\b/i.test(low);
-  const wantsMild = /\b(light|mild|less spicy|not spicy|kam teekha|soothing|gentle)\b/i.test(low);
+  const wantsMild = /\b(light|mild|mildly|less spicy|not spicy|kam teekha|soothing|gentle)\b/i.test(low);
+  const wantsSpicy =
+    !wantsMild &&
+    /\b(spicy|hot|teekha|tikha|masaledar|fiery|mirchi)\b/i.test(low);
   const wantsJain = /\bjain\b/i.test(low);
   const wantsVeg = /\b(veg|vegetarian|shakahari)\b/i.test(low) && !/\bnon[\s-]?veg\b/i.test(low);
 
