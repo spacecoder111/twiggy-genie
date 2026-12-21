@@ -4,8 +4,21 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// Works from both server/src/db and dist/db
-export const PROJECT_ROOT = path.resolve(__dirname, '..', '..', '..');
+// Works from both server/src/db (3 levels deep) and dist/db (2 levels deep)
+function detectProjectRoot(): string {
+  const candidates = [
+    path.resolve(__dirname, '..', '..'),
+    path.resolve(__dirname, '..', '..', '..'),
+    process.cwd(),
+  ];
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, 'package.json'))) {
+      return dir;
+    }
+  }
+  return process.cwd();
+}
+export const PROJECT_ROOT = detectProjectRoot();
 const DEFAULT_DB_PATH = path.resolve(PROJECT_ROOT, 'data', 'twiggy.sqlite');
 
 export function resolveDbPath(): string {
