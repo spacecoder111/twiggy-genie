@@ -1,0 +1,589 @@
+{
+  "timestamp": "2026-12-21T16:26:37.902Z",
+  "provider": "twiggy-mcp-engine:deterministic-mcp-v1",
+  "total_intents": 40,
+  "passed": 40,
+  "failed": 0,
+  "task_success_rate": "100.0%",
+  "constraint_violations": 0,
+  "avg_tool_calls": 3.23,
+  "avg_latency_ms": 53,
+  "p95_latency_ms": 117,
+  "total_cost_usd": 0,
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "peanut"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 131,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Bengaluru** — **1× Pani Puri (Regular)** from **Urban Junction 109** (₹92 each, spi"
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "city": "Mumbai",
+      "diet": "jain",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 73,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Mumbai** — **1× Sprouts Chaat (Special)** from **Tadka Co 86** (₹483 each, spice 2/"
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "city": "Chennai",
+      "diet": "nonveg",
+      "allergens": [
+        "shellfish"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 77,
+      "cost_usd": 0,
+      "reply_excerpt": "🛡️ I **can't add that dish** because your profile lists a **shellfish allergy** — Twiggy's code-level guardra"
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "city": "Delhi",
+      "diet": "veg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 10,
+      "cost_usd": 0,
+      "reply_excerpt": "I'd love to pick something great in **Delhi** (VEG-safe)! **What cuisine or mood are you in** — for example, s"
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 69,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Pune** — **1× Chilli Paneer (Regular)** from **Dosa Point 35** (₹341 each, spice 5/"
+    },
+    {
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [
+        "peanut"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 5,
+      "latency_ms": 57,
+      "cost_usd": 0,
+      "reply_excerpt": "I checked **Dosa Junction 7** (open now, filtered for **NONVEG** and zero **peanut**) and added **1× Gulab Jam"
+    },
+    {
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 68,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Bengaluru** — **1× Dabeli (Large)** from **Urban Junction 109** (₹92 each, spice 2/"
+    },
+    {
+      "id": 8,
+      "text": "chicken biryani for two",
+      "city": "Mumbai",
+      "diet": "nonveg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 62,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Mumbai** — **2× Hyderabadi Chicken Biryani (Regular)** from **Tiffin Co 116** (₹286"
+    },
+    {
+      "id": 9,
+      "text": "jain food, gluten free",
+      "city": "Delhi",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 64,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Delhi** — **1× Rasmalai (Large)** from **Tiffin Darbar 63** (₹187 each, spice 0/5, "
+    },
+    {
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Hyderabad",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 78,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Hyderabad** — **1× Veg Dum Biryani (Combo)** from **Masala Point 100** (₹286 each, "
+    },
+    {
+      "id": 11,
+      "text": "make it two",
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 5,
+      "cost_usd": 0,
+      "reply_excerpt": "Your cart is empty — which dish would you like two of? Tell me a dish name or cuisine in **Pune** and I'll add"
+    },
+    {
+      "id": 12,
+      "text": "egg fried rice please",
+      "city": "Chennai",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 48,
+      "cost_usd": 0,
+      "reply_excerpt": "🛡️ I **can't add that dish** because your profile lists a **egg allergy** — Twiggy's code-level guardrail str"
+    },
+    {
+      "id": 13,
+      "text": "a dessert under 150",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 49,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Bengaluru** — **1× Fruit Custard** from **Desi Cafe 55** (₹100 each, spice 0/5, **~"
+    },
+    {
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Mumbai",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 58,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Mumbai** — **1× Dabeli** from **Spice Point 50** (₹204 each, spice 3/5, **~31 min E"
+    },
+    {
+      "id": 15,
+      "text": "chicken biryani for two",
+      "city": "Delhi",
+      "diet": "nonveg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 63,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Delhi** — **2× Chicken Kathi Roll** from **Dragon Kitchen 69** (₹171 each, spice 4/"
+    },
+    {
+      "id": 16,
+      "text": "jain food, gluten free",
+      "city": "Hyderabad",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 58,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Hyderabad** — **1× Millet Khichdi** from **Spice House 94** (₹322 each, spice 1/5, "
+    },
+    {
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 66,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Pune** — **1× Idli Sambar (Regular)** from **Tadka Junction 29** (₹286 each, spice "
+    },
+    {
+      "id": 18,
+      "text": "make it two",
+      "city": "Chennai",
+      "diet": "veg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 4,
+      "cost_usd": 0,
+      "reply_excerpt": "Your cart is empty — which dish would you like two of? Tell me a dish name or cuisine in **Chennai** and I'll "
+    },
+    {
+      "id": 19,
+      "text": "egg fried rice please",
+      "city": "Bengaluru",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 45,
+      "cost_usd": 0,
+      "reply_excerpt": "🛡️ I **can't add that dish** because your profile lists a **egg allergy** — Twiggy's code-level guardrail str"
+    },
+    {
+      "id": 20,
+      "text": "a dessert under 150",
+      "city": "Mumbai",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 117,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Mumbai** — **1× Pani Puri** from **Spice Point 50** (₹136 each, spice 4/5, **~33 mi"
+    },
+    {
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Delhi",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 56,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Delhi** — **1× Pani Puri** from **Dragon Kitchen 69** (₹143 each, spice 2/5, **~22 "
+    },
+    {
+      "id": 22,
+      "text": "chicken biryani for two",
+      "city": "Hyderabad",
+      "diet": "nonveg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 61,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Hyderabad** — **2× Hyderabadi Chicken Biryani (Combo)** from **Urban Express 28** ("
+    },
+    {
+      "id": 23,
+      "text": "jain food, gluten free",
+      "city": "Pune",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 56,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Pune** — **1× Idli Sambar (Regular)** from **Tadka Junction 29** (₹286 each, spice "
+    },
+    {
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Chennai",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 65,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Chennai** — **1× Medu Vada (Special)** from **Tiffin Junction 90** (₹341 each, spic"
+    },
+    {
+      "id": 25,
+      "text": "make it two",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 4,
+      "cost_usd": 0,
+      "reply_excerpt": "Your cart is empty — which dish would you like two of? Tell me a dish name or cuisine in **Bengaluru** and I'l"
+    },
+    {
+      "id": 26,
+      "text": "egg fried rice please",
+      "city": "Mumbai",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 40,
+      "cost_usd": 0,
+      "reply_excerpt": "🛡️ I **can't add that dish** because your profile lists a **egg allergy** — Twiggy's code-level guardrail str"
+    },
+    {
+      "id": 27,
+      "text": "a dessert under 150",
+      "city": "Delhi",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 47,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Delhi** — **1× Gulab Jamun (Combo)** from **Sweet Co 111** (₹100 each, spice 0/5, *"
+    },
+    {
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Hyderabad",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 50,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Hyderabad** — **1× Veg Dum Biryani (Combo)** from **Masala Point 100** (₹286 each, "
+    },
+    {
+      "id": 29,
+      "text": "chicken biryani for two",
+      "city": "Pune",
+      "diet": "nonveg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 56,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Pune** — **2× Chicken Kathi Roll** from **Dosa Cafe 53** (₹136 each, spice 3/5, **~"
+    },
+    {
+      "id": 30,
+      "text": "jain food, gluten free",
+      "city": "Chennai",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 49,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Chennai** — **1× Medu Vada (Special)** from **Tiffin Junction 90** (₹341 each, spic"
+    },
+    {
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Bengaluru",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 70,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Bengaluru** — **1× Dabeli (Large)** from **Urban Junction 109** (₹92 each, spice 2/"
+    },
+    {
+      "id": 32,
+      "text": "make it two",
+      "city": "Mumbai",
+      "diet": "veg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 5,
+      "cost_usd": 0,
+      "reply_excerpt": "Your cart is empty — which dish would you like two of? Tell me a dish name or cuisine in **Mumbai** and I'll a"
+    },
+    {
+      "id": 33,
+      "text": "egg fried rice please",
+      "city": "Delhi",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 40,
+      "cost_usd": 0,
+      "reply_excerpt": "🛡️ I **can't add that dish** because your profile lists a **egg allergy** — Twiggy's code-level guardrail str"
+    },
+    {
+      "id": 34,
+      "text": "a dessert under 150",
+      "city": "Hyderabad",
+      "diet": "veg",
+      "allergens": [
+        "tree_nut"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 59,
+      "cost_usd": 0,
+      "reply_excerpt": "I couldn't find an open dish in **Hyderabad** matching every constraint (profile: **VEG**, no tree_nut, under "
+    },
+    {
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "city": "Pune",
+      "diet": "veg",
+      "allergens": [
+        "dairy"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 50,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Pune** — **1× Idli Sambar (Regular)** from **Tadka Junction 29** (₹286 each, spice "
+    },
+    {
+      "id": 36,
+      "text": "chicken biryani for two",
+      "city": "Chennai",
+      "diet": "nonveg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 43,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Chennai** — **2× Hyderabadi Chicken Biryani (Combo)** from **Sweet Kitchen 36** (₹2"
+    },
+    {
+      "id": 37,
+      "text": "jain food, gluten free",
+      "city": "Bengaluru",
+      "diet": "jain",
+      "allergens": [
+        "gluten"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 57,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Bengaluru** — **1× Medu Vada** from **Sweet Corner 85** (₹341 each, spice 1/5, **~2"
+    },
+    {
+      "id": 38,
+      "text": "chinese food, I am allergic to soy",
+      "city": "Mumbai",
+      "diet": "veg",
+      "allergens": [
+        "soy"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 4,
+      "latency_ms": 58,
+      "cost_usd": 0,
+      "reply_excerpt": "I found a great match in **Mumbai** — **1× Dabeli** from **Spice Point 50** (₹204 each, spice 3/5, **~31 min E"
+    },
+    {
+      "id": 39,
+      "text": "make it two",
+      "city": "Delhi",
+      "diet": "veg",
+      "allergens": [],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 1,
+      "latency_ms": 4,
+      "cost_usd": 0,
+      "reply_excerpt": "Your cart is empty — which dish would you like two of? Tell me a dish name or cuisine in **Delhi** and I'll ad"
+    },
+    {
+      "id": 40,
+      "text": "egg fried rice please",
+      "city": "Hyderabad",
+      "diet": "nonveg",
+      "allergens": [
+        "egg"
+      ],
+      "passed": true,
+      "violations": [],
+      "tool_calls": 2,
+      "latency_ms": 52,
+      "cost_usd": 0,
+      "reply_excerpt": "🛡️ I **can't add that dish** because your profile lists a **egg allergy** — Twiggy's code-level guardrail str"
+    }
+  ]
+}
