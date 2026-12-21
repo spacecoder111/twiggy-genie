@@ -1,20 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-
-  --color-cream: #faf7f2;
-  --color-sand: #f3ede4;
-  --color-line: #e6ddd2;
-  --color-espresso: #1a1410;
-  --color-taupe: #5c5148;
-  --color-brand: #e84c1e;
-  --color-brand-dark: #c93b12;
-  --color-cardamom: #157a4c;
-  --color-turmeric: #c97a00;
-  --color-kashmiri: #c62828;
 }
 
 @layer base {
@@ -23,59 +11,56 @@
   #root {
     min-height: 100%;
     font-family: var(--font-sans);
-    background-color: #faf7f2;
-    color: #1a1410;
+    background-color: #ffffff;
+    color: #171717;
+    letter-spacing: -0.011em;
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #d7cbc0 transparent;
+    scrollbar-color: #d4d4d4 transparent;
   }
-}
-
-.font-serif-accent {
-  font-family: var(--font-serif);
 }
 
 .font-mono-code {
   font-family: var(--font-mono);
+  letter-spacing: 0;
 }
 
-.soft-card {
+.card-clean {
   background: #ffffff;
-  border: 1px solid #e6ddd2;
-  box-shadow: 0 2px 10px rgba(26, 20, 16, 0.03), 0 1px 2px rgba(26, 20, 16, 0.03);
+  border: 1px solid #eaeaea;
 }
 
-.soft-card-hover {
-  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+.card-hover {
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 }
-.soft-card-hover:hover {
-  transform: translateY(-2px);
-  border-color: #d5c8b8;
-  box-shadow: 0 12px 28px rgba(26, 20, 16, 0.07), 0 2px 6px rgba(26, 20, 16, 0.04);
+.card-hover:hover {
+  transform: translateY(-1px);
+  border-color: #d4d4d4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(232, 76, 30, 0.45);
+    box-shadow: 0 0 0 0 rgba(252, 76, 2, 0.4);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(232, 76, 30, 0);
+    box-shadow: 0 0 0 8px rgba(252, 76, 2, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(232, 76, 30, 0);
+    box-shadow: 0 0 0 0 rgba(252, 76, 2, 0);
   }
 }
 
 .voice-pulse {
-  animation: pulse-ring 1.5s infinite;
+  animation: pulse-ring 1.4s infinite;
 }
 
-@keyframes fade-up {
+@keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -84,24 +69,24 @@
 }
 
 .animate-fade-up {
-  animation: fade-up 240ms ease-out both;
+  animation: fade-in 180ms ease-out both;
 }
 
-/* Veg / Egg / Nonveg Indian FSSAI-style symbol */
+/* FSSAI-style Veg / Egg / Non-veg indicator */
 .diet-dot {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   border-radius: 3px;
   border: 1.5px solid currentColor;
   flex-shrink: 0;
 }
 .diet-dot::after {
   content: "";
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 9999px;
   background-color: currentColor;
 }

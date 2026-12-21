@@ -1,14 +1,5 @@
 import React from 'react';
-import {
-  CheckCircle2,
-  Clock,
-  FastForward,
-  MapPin,
-  Package,
-  RotateCcw,
-  Truck,
-  XCircle,
-} from 'lucide-react';
+import { Check, Clock, FastForward, MapPin, Package, RotateCcw, XCircle } from 'lucide-react';
 import type { Order } from '../types';
 import { OrderStatusPill } from './CuisineBanner';
 
@@ -23,27 +14,18 @@ const STAGES = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERE
 
 export const OrdersView: React.FC<Props> = ({ orders, onCancel, onAdvance, onReorder }) => {
   return (
-    <div className="h-full overflow-y-auto px-4 sm:px-6 py-5">
-      <div className="mx-auto max-w-4xl space-y-5 pb-10">
+    <div className="h-full overflow-y-auto px-4 sm:px-6 py-6 bg-white">
+      <div className="mx-auto max-w-3xl space-y-5 pb-10">
         <div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1A1410]">
-            Orders &amp;{' '}
-            <span className="font-serif-accent italic font-normal text-[#E84C1E]">Live Tracking</span>
-          </h2>
-          <p className="mt-1 text-sm text-[#5C5148]">
-            Status updates stream live over SSE (<code className="font-mono-code text-xs bg-[#F3EDE4] px-1.5 py-0.5 rounded">GET /api/events/stream</code>) from our order simulator.
-          </p>
+          <h2 className="text-2xl font-bold tracking-tight text-[#171717]">Orders</h2>
+          <p className="mt-0.5 text-sm text-[#737373]">Live updates stream automatically as your order progresses.</p>
         </div>
 
         {orders.length === 0 ? (
-          <div className="soft-card rounded-3xl p-12 text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FAF7F2] text-3xl border border-[#E6DDD2]">
-              <Package className="h-7 w-7 text-[#E84C1E]" />
-            </div>
-            <p className="text-base font-extrabold text-[#1A1410]">No orders yet</p>
-            <p className="mt-1 text-sm text-[#5C5148]">
-              Place your first order via Genie Chat or Explore Menu to watch live tracking in action.
-            </p>
+          <div className="rounded-2xl border border-[#EAEAEA] p-14 text-center">
+            <Package className="mx-auto h-8 w-8 text-[#D4D4D4] mb-3" />
+            <p className="text-sm font-semibold text-[#171717]">No orders yet</p>
+            <p className="mt-1 text-xs text-[#737373]">Your active and past orders will appear here.</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -53,79 +35,68 @@ export const OrdersView: React.FC<Props> = ({ orders, onCancel, onAdvance, onReo
               const canAdvance = idx >= 0 && idx < STAGES.length - 1;
 
               return (
-                <div key={order.id} className="soft-card rounded-3xl p-5 space-y-4">
+                <div key={order.id} className="rounded-2xl border border-[#EAEAEA] bg-white p-5 space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-lg font-extrabold text-[#1A1410]">{order.restaurant_name}</h3>
+                      <div className="flex items-center gap-2.5">
+                        <h3 className="text-base font-bold text-[#171717]">{order.restaurant_name}</h3>
                         <OrderStatusPill status={order.status} />
                       </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#5C5148] font-mono-code">
-                        <span>{order.id}</span>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#737373]">
+                        <span className="font-mono-code">{order.id}</span>
                         <span>·</span>
-                        <span>₹{order.total}</span>
+                        <span className="font-medium text-[#171717] tabular-nums">₹{order.total}</span>
                         <span>·</span>
                         <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-[#E84C1E]" />~{order.estimated_eta_minutes}m
+                          <Clock className="h-3 w-3" /> {order.estimated_eta_minutes} min
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                       {canAdvance && (
                         <button
                           onClick={() => onAdvance(order.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3 py-1.5 text-xs font-bold text-[#1A1410] hover:border-[#E84C1E] hover:text-[#E84C1E] transition cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#E5E5E5] px-2.5 py-1.5 text-xs font-medium text-[#404040] hover:bg-[#F5F5F5] cursor-pointer"
                         >
-                          <FastForward className="h-3.5 w-3.5" />
-                          Step Stage
+                          <FastForward className="h-3 w-3" /> Next stage
                         </button>
                       )}
                       {canCancel && (
                         <button
                           onClick={() => onCancel(order.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#F7BABA] bg-[#FDECEC] px-3 py-1.5 text-xs font-bold text-[#C62828] hover:bg-[#FAD6D6] transition cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-2.5 py-1.5 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2] cursor-pointer"
                         >
-                          <XCircle className="h-3.5 w-3.5" />
-                          Cancel
+                          <XCircle className="h-3 w-3" /> Cancel
                         </button>
                       )}
                       <button
                         onClick={() => onReorder(order)}
-                        className="inline-flex items-center gap-1 rounded-xl bg-[#1A1410] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#332A23] transition cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#171717] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#333333] cursor-pointer"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        Reorder
+                        <RotateCcw className="h-3 w-3" /> Reorder
                       </button>
                     </div>
                   </div>
 
-                  {/* Stepper */}
                   {order.status !== 'CANCELLED' && (
                     <div className="grid grid-cols-5 gap-2">
                       {STAGES.map((stage, i) => {
                         const done = i <= idx;
-                        const active = i === idx;
                         return (
                           <div key={stage} className="space-y-1.5">
                             <div
-                              className={`h-2 rounded-full transition-all ${
+                              className={`h-1.5 rounded-full transition-colors ${
                                 done
-                                  ? active && stage !== 'DELIVERED'
-                                    ? 'bg-[#E84C1E] animate-pulse'
-                                    : 'bg-[#157A4C]'
-                                  : 'bg-[#EFE8DF]'
+                                  ? i === idx && stage !== 'DELIVERED'
+                                    ? 'bg-[#FC4C02]'
+                                    : 'bg-[#15803D]'
+                                  : 'bg-[#EAEAEA]'
                               }`}
                             />
-                            <div className="flex items-center gap-1 text-[10px] font-bold uppercase text-[#5C5148]">
-                              {done ? (
-                                stage === 'OUT_FOR_DELIVERY' ? (
-                                  <Truck className="h-3 w-3 text-[#157A4C] shrink-0" />
-                                ) : (
-                                  <CheckCircle2 className="h-3 w-3 text-[#157A4C] shrink-0" />
-                                )
-                              ) : null}
-                              <span className="truncate">{stage.replace(/_/g, ' ')}</span>
+                            <div className="flex items-center gap-1 text-[10px] font-medium text-[#737373]">
+                              {done && <Check className="h-3 w-3 text-[#15803D] shrink-0" />}
+                              <span className="truncate capitalize">{stage.toLowerCase().replace(/_/g, ' ')}</span>
                             </div>
                           </div>
                         );
@@ -133,44 +104,21 @@ export const OrdersView: React.FC<Props> = ({ orders, onCancel, onAdvance, onReo
                     </div>
                   )}
 
-                  {/* Items & Address */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-[#EFE8DF] text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-[#F0F0F0] text-xs">
                     <div className="space-y-1">
-                      <div className="font-bold uppercase tracking-wider text-[10px] text-[#8C7F73]">Items</div>
                       {order.items.map((item) => (
                         <div key={item.dish_id} className="flex justify-between">
-                          <span>
-                            <strong>{item.quantity}×</strong> {item.name}
+                          <span className="text-[#404040]">
+                            {item.quantity}× {item.name}
                           </span>
-                          <span className="font-mono-code font-bold">₹{item.line_total}</span>
+                          <span className="font-medium tabular-nums">₹{item.line_total}</span>
                         </div>
                       ))}
                     </div>
-                    <div className="space-y-1">
-                      <div className="font-bold uppercase tracking-wider text-[10px] text-[#8C7F73]">Delivery</div>
-                      <div className="flex items-start gap-1.5 text-[#5C5148]">
-                        <MapPin className="h-3.5 w-3.5 text-[#E84C1E] shrink-0 mt-0.5" />
-                        <span>{order.delivery_address}</span>
-                      </div>
-                      <div className="font-mono-code text-[10px] text-[#8C7F73]">
-                        Conf ID: {order.confirmation_id}
-                      </div>
+                    <div className="flex items-start gap-1.5 text-[#737373]">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#A3A3A3]" />
+                      <span>{order.delivery_address}</span>
                     </div>
-                  </div>
-
-                  {/* Event timeline */}
-                  <div className="rounded-2xl bg-[#FAF7F2] p-3 border border-[#E6DDD2] space-y-1.5">
-                    {order.events.slice().reverse().map((ev, i) => (
-                      <div key={i} className="flex items-center justify-between gap-2 text-[11px]">
-                        <span>
-                          <strong className="font-mono-code text-[#1A1410]">{ev.status}</strong> —{' '}
-                          <span className="text-[#5C5148]">{ev.message}</span>
-                        </span>
-                        <span className="font-mono-code text-[10px] text-[#8C7F73] shrink-0">
-                          {new Date(ev.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                        </span>
-                      </div>
-                    ))}
                   </div>
                 </div>
               );

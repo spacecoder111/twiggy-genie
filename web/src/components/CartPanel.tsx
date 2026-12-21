@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  AlertTriangle,
-  Clock,
-  Minus,
-  Plus,
-  ShieldCheck,
-  ShoppingBag,
-  Trash2,
-  X,
-} from 'lucide-react';
+import { AlertTriangle, Clock, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import type { Cart, Order, OrderPreview, User } from '../types';
 import { DietBadge, OrderStatusPill } from './CuisineBanner';
 
@@ -65,36 +56,30 @@ export const CartPanel: React.FC<Props> = ({
   const budgetPct = cart && cart.budget > 0 ? Math.min(100, Math.round((cart.total / cart.budget) * 100)) : 0;
 
   return (
-    <aside className="flex h-full flex-col bg-white border-l border-[#E6DDD2]">
+    <aside className="flex h-full flex-col bg-[#FAFAFA] border-l border-[#EAEAEA]">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#E6DDD2] px-5 py-4">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E84C1E]/10 text-[#E84C1E]">
-            <ShoppingBag className="h-4.5 w-4.5" />
-          </div>
-          <div>
-            <h3 className="text-sm font-extrabold text-[#1A1410]">Live Cart</h3>
-            <p className="text-[11px] font-medium text-[#5C5148]">
-              {cart?.item_count ? `${cart.item_count} item${cart.item_count > 1 ? 's' : ''} · ${cart.restaurant_name}` : 'Synced with MCP'}
+      <div className="flex items-center justify-between bg-white border-b border-[#EAEAEA] px-5 h-14">
+        <div>
+          <h3 className="text-sm font-bold text-[#171717]">Your order</h3>
+          {cart && cart.item_count > 0 && (
+            <p className="text-[11px] text-[#737373] leading-none mt-0.5 truncate max-w-[200px]">
+              {cart.restaurant_name}
             </p>
-          </div>
+          )}
         </div>
         <div className="flex items-center gap-1">
           {cart && cart.items.length > 0 && (
             <button
               onClick={onClearCart}
-              title="Clear cart"
-              className="rounded-lg p-1.5 text-[#5C5148] hover:bg-[#FDECEC] hover:text-[#C62828] transition cursor-pointer"
+              title="Clear bag"
+              className="rounded-lg p-1.5 text-[#737373] hover:bg-[#FEF2F2] hover:text-[#DC2626] transition cursor-pointer"
             >
               <Trash2 className="h-4 w-4" />
             </button>
           )}
           {onCloseMobile && (
-            <button
-              onClick={onCloseMobile}
-              className="rounded-lg p-1.5 text-[#5C5148] hover:bg-[#F3EDE4] lg:hidden"
-            >
-              <X className="h-4.5 w-4.5" />
+            <button onClick={onCloseMobile} className="rounded-lg p-1.5 text-[#737373] hover:bg-[#F5F5F5] lg:hidden">
+              <X className="h-4 w-4" />
             </button>
           )}
         </div>
@@ -102,62 +87,42 @@ export const CartPanel: React.FC<Props> = ({
 
       {/* Body */}
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
-        {/* Safety Bar */}
-        {user && (
-          <div className="flex items-center gap-2 rounded-xl border border-[#B6E0C7] bg-[#E6F4EC]/70 px-3 py-2 text-xs text-[#157A4C]">
-            <ShieldCheck className="h-4 w-4 shrink-0" />
-            <span className="font-semibold leading-tight">
-              Guardrails active: <strong className="uppercase">{user.diet}</strong>
-              {user.allergens.length > 0 ? ` · No ${user.allergens.join(', ')}` : ' · No allergens listed'}
-            </span>
-          </div>
-        )}
-
-        {/* Empty State */}
         {!cart || cart.items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center">
-            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FAF7F2] text-3xl border border-[#E6DDD2]">
-              🛒
+          <div className="flex flex-col items-center justify-center py-14 text-center">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-white border border-[#EAEAEA] text-[#A3A3A3]">
+              <ShoppingBag className="h-5 w-5" />
             </div>
-            <p className="text-sm font-bold text-[#1A1410]">Your cart is empty</p>
-            <p className="mt-1 max-w-[210px] text-xs text-[#5C5148] leading-relaxed">
-              Ask Genie to find something tasty, or browse the menu to add safe dishes.
+            <p className="text-sm font-semibold text-[#171717]">Your bag is empty</p>
+            <p className="mt-1 max-w-[200px] text-xs text-[#737373] leading-relaxed">
+              Ask Genie or browse restaurants to add dishes.
             </p>
           </div>
         ) : (
           <>
-            {/* Restaurant ETA Strip */}
-            <div className="flex items-center justify-between rounded-xl bg-[#FAF7F2] px-3 py-2.5 border border-[#E6DDD2]">
-              <div>
-                <div className="text-xs font-bold text-[#1A1410]">{cart.restaurant_name}</div>
-                <div className="text-[11px] text-[#5C5148]">
-                  {cart.distance_km ? `${cart.distance_km} km away` : user?.city}
-                </div>
-              </div>
-              <div className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold font-mono-code text-[#1A1410] border border-[#E6DDD2]">
-                <Clock className="h-3 w-3 text-[#E84C1E]" />~{cart.estimated_eta_minutes}m
-              </div>
+            {/* ETA line */}
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-[#171717]">{cart.restaurant_name}</span>
+              <span className="inline-flex items-center gap-1 text-[#525252] font-medium">
+                <Clock className="h-3.5 w-3.5 text-[#FC4C02]" />
+                {cart.estimated_eta_minutes} min
+              </span>
             </div>
 
-            {/* Cart Items */}
-            <div className="divide-y divide-[#EFE8DF]">
+            {/* Items */}
+            <div className="rounded-xl bg-white border border-[#EAEAEA] divide-y divide-[#F0F0F0]">
               {cart.items.map((item) => (
-                <div key={item.dish_id} className="py-3 first:pt-0">
+                <div key={item.dish_id} className="p-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <DietBadge vegType={item.veg_type} jain={item.jain_friendly} />
-                        <span className="truncate text-sm font-bold text-[#1A1410]">{item.name}</span>
+                        <span className="truncate text-[13px] font-semibold text-[#171717]">{item.name}</span>
                       </div>
-                      <div className="mt-1 flex items-center gap-2 text-[11px] text-[#5C5148] font-mono-code">
-                        <span>₹{item.unit_price}</span>
-                        <span>·</span>
-                        <span>{item.dish_id}</span>
-                      </div>
+                      <div className="mt-0.5 text-[11px] text-[#737373]">₹{item.unit_price} each</div>
                     </div>
                     <button
                       onClick={() => onRemoveItem(item.dish_id)}
-                      className="text-[#9E9185] hover:text-[#C62828] transition cursor-pointer"
+                      className="text-[#A3A3A3] hover:text-[#DC2626] transition cursor-pointer p-0.5"
                       title="Remove"
                     >
                       <X className="h-3.5 w-3.5" />
@@ -165,22 +130,22 @@ export const CartPanel: React.FC<Props> = ({
                   </div>
 
                   <div className="mt-2.5 flex items-center justify-between">
-                    <div className="inline-flex items-center rounded-lg border border-[#E6DDD2] bg-[#FAF7F2]">
+                    <div className="inline-flex items-center rounded-md border border-[#E5E5E5] bg-white">
                       <button
                         onClick={() => onUpdateQty(item.dish_id, item.quantity - 1)}
-                        className="px-2 py-1 text-[#5C5148] hover:text-[#1A1410] cursor-pointer"
+                        className="px-2 py-1 text-[#525252] hover:text-[#171717] cursor-pointer"
                       >
                         <Minus className="h-3 w-3" />
                       </button>
-                      <span className="px-2.5 text-xs font-bold font-mono-code">{item.quantity}</span>
+                      <span className="px-2 text-xs font-semibold tabular-nums">{item.quantity}</span>
                       <button
                         onClick={() => onUpdateQty(item.dish_id, item.quantity + 1)}
-                        className="px-2 py-1 text-[#5C5148] hover:text-[#1A1410] cursor-pointer"
+                        className="px-2 py-1 text-[#15803D] hover:bg-[#F5F5F5] cursor-pointer"
                       >
                         <Plus className="h-3 w-3" />
                       </button>
                     </div>
-                    <span className="text-sm font-extrabold font-mono-code text-[#1A1410]">
+                    <span className="text-[13px] font-semibold tabular-nums text-[#171717]">
                       ₹{item.line_total}
                     </span>
                   </div>
@@ -188,67 +153,61 @@ export const CartPanel: React.FC<Props> = ({
               ))}
             </div>
 
-            {/* Budget Progress */}
-            <div className="rounded-xl bg-[#FAF7F2] p-3 border border-[#E6DDD2]">
-              <div className="flex items-center justify-between text-[11px] font-bold">
-                <span className="text-[#5C5148]">Default Budget</span>
-                <span className={`font-mono-code ${cart.over_budget ? 'text-[#C97A00]' : 'text-[#157A4C]'}`}>
-                  ₹{cart.total} / ₹{cart.budget}
+            {/* Budget bar */}
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-[11px]">
+                <span className="text-[#737373]">Budget</span>
+                <span className={`font-semibold tabular-nums ${cart.over_budget ? 'text-[#B45309]' : 'text-[#15803D]'}`}>
+                  ₹{cart.total} of ₹{cart.budget}
                 </span>
               </div>
-              <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E6DDD2]">
+              <div className="h-1 w-full overflow-hidden rounded-full bg-[#E5E5E5]">
                 <div
                   className={`h-full rounded-full transition-all ${
                     cart.requires_high_value_confirm
-                      ? 'bg-[#C62828]'
+                      ? 'bg-[#DC2626]'
                       : cart.over_budget
-                      ? 'bg-[#C97A00]'
-                      : 'bg-[#157A4C]'
+                      ? 'bg-[#D97706]'
+                      : 'bg-[#15803D]'
                   }`}
                   style={{ width: `${budgetPct}%` }}
                 />
               </div>
             </div>
 
-            {/* High-Value Warning */}
             {cart.requires_high_value_confirm && (
-              <div className="rounded-xl border border-[#FCD9A0] bg-[#FFF8EB] p-3 text-xs text-[#92400E]">
-                <div className="flex items-center gap-1.5 font-bold">
-                  <AlertTriangle className="h-4 w-4 shrink-0" />
-                  High-Value Order (&gt; ₹2,000)
-                </div>
-                <p className="mt-1 leading-relaxed">
-                  Extra confirmation is required in code before this order can be placed.
-                </p>
+              <div className="flex items-start gap-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3 text-xs text-[#92400E]">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>Orders above ₹2,000 require an extra confirmation step before placing.</span>
               </div>
             )}
 
-            {/* Totals */}
-            <div className="space-y-1.5 border-t border-[#E6DDD2] pt-3 text-xs">
-              <div className="flex justify-between text-[#5C5148]">
-                <span>Item subtotal</span>
-                <span className="font-mono-code">₹{cart.subtotal}</span>
+            {/* Bill details */}
+            <div className="rounded-xl bg-white border border-[#EAEAEA] p-3.5 space-y-2 text-xs">
+              <div className="flex justify-between text-[#525252]">
+                <span>Item total</span>
+                <span className="tabular-nums">₹{cart.subtotal}</span>
               </div>
-              <div className="flex justify-between text-[#5C5148]">
+              <div className="flex justify-between text-[#525252]">
                 <span>Delivery fee</span>
-                <span className="font-mono-code">{cart.delivery_fee === 0 ? 'FREE' : `₹${cart.delivery_fee}`}</span>
+                <span className="tabular-nums">{cart.delivery_fee === 0 ? 'Free' : `₹${cart.delivery_fee}`}</span>
               </div>
-              <div className="flex justify-between text-[#5C5148]">
-                <span>GST (5%)</span>
-                <span className="font-mono-code">₹{cart.taxes}</span>
+              <div className="flex justify-between text-[#525252]">
+                <span>Taxes &amp; GST (5%)</span>
+                <span className="tabular-nums">₹{cart.taxes}</span>
               </div>
-              <div className="flex justify-between border-t border-dashed border-[#E6DDD2] pt-2 text-sm font-extrabold text-[#1A1410]">
-                <span>To Pay</span>
-                <span className="font-mono-code">₹{cart.total}</span>
+              <div className="flex justify-between border-t border-[#F0F0F0] pt-2 text-sm font-bold text-[#171717]">
+                <span>To pay</span>
+                <span className="tabular-nums">₹{cart.total}</span>
               </div>
             </div>
 
-            {/* Preview / Confirm Flow */}
+            {/* Checkout CTA */}
             {preview && preview.cart.total === cart.total ? (
-              <div className="rounded-2xl border border-[#157A4C]/30 bg-[#E6F4EC]/40 p-3 space-y-2.5">
+              <div className="rounded-xl border border-[#BBF7D0] bg-[#ECFDF3] p-3 space-y-2.5">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-[#157A4C]">Preview Ready</span>
-                  <span className="font-mono-code text-[#5C5148]">{preview.confirmation_id}</span>
+                  <span className="font-semibold text-[#15803D]">Ready to place</span>
+                  <span className="font-mono-code text-[#525252]">{preview.confirmation_id}</span>
                 </div>
                 {preview.requires_high_value_confirm && (
                   <label className="flex items-start gap-2 text-[11px] font-medium text-[#92400E] cursor-pointer">
@@ -256,45 +215,50 @@ export const CartPanel: React.FC<Props> = ({
                       type="checkbox"
                       checked={hvChecked}
                       onChange={(e) => setHvChecked(e.target.checked)}
-                      className="mt-0.5 accent-[#C62828]"
+                      className="mt-0.5 accent-[#DC2626]"
                     />
-                    I explicitly confirm placing this high-value order of ₹{preview.cart.total} (&gt; ₹2,000).
+                    Confirm placing this ₹{preview.cart.total} order
                   </label>
                 )}
                 <button
                   onClick={handleConfirm}
                   disabled={busy || (preview.requires_high_value_confirm && !hvChecked)}
-                  className="w-full rounded-xl bg-[#157A4C] py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#11633D] disabled:opacity-50 transition cursor-pointer"
+                  className="w-full rounded-lg bg-[#15803D] py-2.5 text-xs font-semibold text-white hover:bg-[#166534] disabled:opacity-50 transition cursor-pointer"
                 >
-                  {busy ? 'Placing Order...' : `Confirm & Place · ₹${cart.total}`}
+                  {busy ? 'Placing order...' : `Confirm & pay ₹${cart.total}`}
                 </button>
               </div>
             ) : (
               <button
                 onClick={handlePreview}
                 disabled={busy}
-                className="w-full rounded-xl bg-[#E84C1E] py-3 text-sm font-bold text-white shadow-sm hover:bg-[#C93B12] disabled:opacity-60 transition cursor-pointer"
+                className="w-full rounded-lg bg-[#FC4C02] py-2.5 text-sm font-semibold text-white hover:bg-[#E04300] disabled:opacity-60 transition cursor-pointer"
               >
-                {busy ? 'Generating Confirmation...' : `Preview Order · ₹${cart.total}`}
+                {busy ? 'Checking order...' : `Review order · ₹${cart.total}`}
               </button>
+            )}
+
+            {user && (
+              <p className="text-center text-[11px] text-[#737373]">
+                Filtered for <span className="font-medium uppercase text-[#525252]">{user.diet}</span>
+                {user.allergens.length > 0 ? ` · no ${user.allergens.join(', ')}` : ''}
+              </p>
             )}
           </>
         )}
 
-        {/* Active Live Order Mini-Tracker */}
+        {/* Active Order Strip */}
         {activeOrder && activeOrder.status !== 'CANCELLED' && (
-          <div className="rounded-2xl border border-[#E6DDD2] bg-[#FAF7F2] p-3.5 space-y-2">
+          <div className="rounded-xl border border-[#EAEAEA] bg-white p-3.5 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C5148]">
-                Active Order
-              </span>
+              <span className="text-[11px] font-semibold text-[#737373]">Active order</span>
               <OrderStatusPill status={activeOrder.status} />
             </div>
-            <div className="text-xs font-bold text-[#1A1410] truncate">{activeOrder.restaurant_name}</div>
-            <div className="flex items-center justify-between text-[11px] text-[#5C5148]">
+            <div className="text-xs font-semibold text-[#171717] truncate">{activeOrder.restaurant_name}</div>
+            <div className="flex items-center justify-between text-[11px] text-[#737373]">
               <span className="font-mono-code">{activeOrder.id}</span>
-              <button onClick={onOpenOrdersTab} className="font-bold text-[#E84C1E] hover:underline cursor-pointer">
-                Track Live →
+              <button onClick={onOpenOrdersTab} className="font-semibold text-[#FC4C02] hover:underline cursor-pointer">
+                Track →
               </button>
             </div>
           </div>

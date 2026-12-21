@@ -1,20 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
-  CheckCircle2,
+  ArrowUp,
   ChevronDown,
   ChevronRight,
   Clock,
   Mic,
   MicOff,
   RotateCcw,
-  Send,
   ShieldAlert,
-  ShieldCheck,
-  Sparkles,
+  UtensilsCrossed,
   Volume2,
   VolumeX,
-  Wrench,
 } from 'lucide-react';
 import type {
   ChatMessage,
@@ -46,21 +43,21 @@ function renderFormattedText(text: string): React.ReactNode {
     const rendered = parts.map((p, idx) => {
       if (p.startsWith('**') && p.endsWith('**')) {
         return (
-          <strong key={idx} className="font-bold text-[#1A1410]">
+          <strong key={idx} className="font-semibold text-[#171717]">
             {p.slice(2, -2)}
           </strong>
         );
       }
       if (p.startsWith('*') && p.endsWith('*')) {
         return (
-          <em key={idx} className="italic text-[#5C5148]">
+          <em key={idx} className="italic text-[#525252]">
             {p.slice(1, -1)}
           </em>
         );
       }
       if (p.startsWith('`') && p.endsWith('`')) {
         return (
-          <code key={idx} className="rounded bg-[#F3EDE4] px-1 py-0.5 font-mono-code text-[12px]">
+          <code key={idx} className="rounded bg-[#F5F5F5] px-1 py-0.5 font-mono-code text-[12px]">
             {p.slice(1, -1)}
           </code>
         );
@@ -85,58 +82,46 @@ const ToolTraceDrawer: React.FC<{ traces: ToolTraceEntry[] }> = ({ traces }) => 
   const blockedCount = traces.filter((t) => t.status === 'blocked').length;
 
   return (
-    <div className="mt-2.5 rounded-2xl border border-[#E6DDD2] bg-[#FAF7F2]/90 overflow-hidden">
+    <div className="mt-2">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between px-3.5 py-2 text-[11px] font-bold text-[#5C5148] hover:bg-[#F3EDE4]/70 transition cursor-pointer"
+        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#737373] hover:text-[#171717] transition cursor-pointer"
       >
-        <span className="inline-flex items-center gap-1.5">
-          <Wrench className="h-3.5 w-3.5 text-[#E84C1E]" />
-          <span>MCP Tool Trace</span>
-          <span className="rounded-full bg-white border border-[#E6DDD2] px-2 py-0.5 font-mono-code text-[10px] text-[#1A1410]">
-            {traces.length} call{traces.length > 1 ? 's' : ''}
-          </span>
-          {blockedCount > 0 && (
-            <span className="rounded-full bg-[#FDECEC] px-2 py-0.5 font-mono-code text-[10px] text-[#C62828]">
-              {blockedCount} blocked
-            </span>
-          )}
+        {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+        <span>
+          {traces.length} tool call{traces.length > 1 ? 's' : ''}
+          {blockedCount > 0 ? ` · ${blockedCount} blocked` : ''}
         </span>
-        {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
       </button>
 
       {open && (
-        <div className="divide-y divide-[#E6DDD2] border-t border-[#E6DDD2] bg-white">
+        <div className="mt-1.5 rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] divide-y divide-[#EAEAEA] overflow-hidden">
           {traces.map((t) => {
             const expanded = expandedId === t.id;
             return (
-              <div key={t.id} className="px-3.5 py-2 text-[11px]">
+              <div key={t.id} className="px-3 py-2 text-[11px]">
                 <button
                   onClick={() => setExpandedId(expanded ? null : t.id)}
                   className="flex w-full items-center justify-between gap-2 text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
-                      className={`h-2 w-2 rounded-full shrink-0 ${
-                        t.status === 'ok' ? 'bg-[#157A4C]' : t.status === 'blocked' ? 'bg-[#C62828]' : 'bg-[#C97A00]'
+                      className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                        t.status === 'ok' ? 'bg-[#15803D]' : t.status === 'blocked' ? 'bg-[#DC2626]' : 'bg-[#D97706]'
                       }`}
                     />
-                    <span className="font-mono-code font-bold text-[#1A1410]">{t.name}</span>
-                    <span className="truncate text-[#5C5148]">{t.result_summary}</span>
+                    <span className="font-mono-code font-medium text-[#171717]">{t.name}</span>
+                    <span className="truncate text-[#737373]">{t.result_summary}</span>
                   </div>
-                  <span className="font-mono-code text-[10px] text-[#8C7F73] shrink-0">{t.duration_ms}ms</span>
+                  <span className="font-mono-code text-[10px] text-[#A3A3A3] shrink-0">{t.duration_ms}ms</span>
                 </button>
                 {expanded && (
-                  <div className="mt-2 space-y-1.5 rounded-xl bg-[#1A1410] p-2.5 text-[10px] text-[#FAF7F2] font-mono-code overflow-x-auto">
-                    <div className="text-[#F5B096]">// args</div>
+                  <div className="mt-2 rounded-lg bg-[#171717] p-2.5 text-[10px] text-[#FAFAFA] font-mono-code overflow-x-auto">
                     <pre className="whitespace-pre-wrap">{JSON.stringify(t.args, null, 2)}</pre>
                     {t.raw_result !== undefined && (
-                      <>
-                        <div className="text-[#9EE0BC] pt-1">// output</div>
-                        <pre className="whitespace-pre-wrap max-h-40 overflow-y-auto">
-                          {JSON.stringify(t.raw_result, null, 2).slice(0, 1200)}
-                        </pre>
-                      </>
+                      <pre className="mt-2 pt-2 border-t border-white/10 whitespace-pre-wrap max-h-36 overflow-y-auto text-[#A3E635]">
+                        {JSON.stringify(t.raw_result, null, 2).slice(0, 1000)}
+                      </pre>
                     )}
                   </div>
                 )}
@@ -169,43 +154,40 @@ const PreviewInlineCard: React.FC<{
   const secs = String(secsLeft % 60).padStart(2, '0');
 
   return (
-    <div className="mt-3 rounded-2xl border border-[#E6DDD2] bg-white p-4 shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#EFE8DF]">
+    <div className="mt-3 rounded-xl border border-[#E5E5E5] bg-white p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#F0F0F0]">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-[#157A4C]" />
-          <span className="text-xs font-extrabold text-[#1A1410]">Order Preview</span>
-          <span className="rounded bg-[#F3EDE4] px-2 py-0.5 font-mono-code text-[10px] text-[#5C5148]">
+          <span className="text-xs font-bold text-[#171717]">Order summary</span>
+          <span className="font-mono-code text-[10px] text-[#737373] bg-[#F5F5F5] px-1.5 py-0.5 rounded">
             {preview.confirmation_id}
           </span>
         </div>
-        <span className="inline-flex items-center gap-1 text-[11px] font-mono-code font-bold text-[#C97A00]">
+        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#737373] tabular-nums">
           <Clock className="h-3 w-3" />
-          {secsLeft > 0 ? `Expires ${mins}:${secs}` : 'Expired'}
+          {secsLeft > 0 ? `${mins}:${secs}` : 'Expired'}
         </span>
       </div>
 
       <div className="mt-2.5 space-y-1 text-xs">
         {preview.cart.items.map((item) => (
           <div key={item.dish_id} className="flex justify-between">
-            <span className="text-[#1A1410]">
-              <strong>{item.quantity}×</strong> {item.name}
+            <span className="text-[#171717]">
+              {item.quantity}× {item.name}
             </span>
-            <span className="font-mono-code font-bold">₹{item.line_total}</span>
+            <span className="font-medium tabular-nums">₹{item.line_total}</span>
           </div>
         ))}
-        <div className="flex justify-between pt-2 mt-2 border-t border-dashed border-[#E6DDD2] font-extrabold text-sm">
-          <span>Total (incl. delivery &amp; GST)</span>
-          <span className="font-mono-code">₹{preview.cart.total}</span>
+        <div className="flex justify-between pt-2 mt-2 border-t border-[#F0F0F0] font-bold text-sm">
+          <span>Total</span>
+          <span className="tabular-nums">₹{preview.cart.total}</span>
         </div>
-        <div className="text-[11px] text-[#5C5148] pt-1">
-          Deliver to: <strong>{preview.delivery_address}</strong>
-        </div>
+        <div className="text-[11px] text-[#737373] pt-0.5">{preview.delivery_address}</div>
       </div>
 
       {preview.requires_high_value_confirm && (
-        <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#FCD9A0] bg-[#FFF8EB] p-2.5 text-[11px] font-semibold text-[#92400E]">
-          <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>High-value order (&gt; ₹2,000). Explicit second confirmation required before placement.</span>
+        <div className="mt-3 flex items-start gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-2.5 text-[11px] font-medium text-[#92400E]">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+          <span>Above ₹2,000 — please confirm explicitly to place this order.</span>
         </div>
       )}
 
@@ -219,25 +201,25 @@ const PreviewInlineCard: React.FC<{
                 : 'Yes, place my order'
             )
           }
-          className="rounded-xl bg-[#157A4C] px-4 py-2 text-xs font-bold text-white hover:bg-[#11633D] disabled:opacity-50 transition cursor-pointer"
+          className="rounded-lg bg-[#15803D] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#166534] disabled:opacity-50 transition cursor-pointer"
         >
           {preview.requires_high_value_confirm
-            ? `Yes, Confirm High-Value (₹${preview.cart.total})`
-            : `Yes, Place Order (₹${preview.cart.total})`}
+            ? `Confirm ₹${preview.cart.total}`
+            : `Place order · ₹${preview.cart.total}`}
         </button>
         <button
           disabled={disabled}
           onClick={() => onConfirm('Make it two')}
-          className="rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3 py-2 text-xs font-bold text-[#1A1410] hover:bg-[#F3EDE4] transition cursor-pointer"
+          className="rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 text-xs font-medium text-[#404040] hover:bg-[#F5F5F5] transition cursor-pointer"
         >
           Make it two
         </button>
         <button
           disabled={disabled}
           onClick={() => onConfirm('Swap for something less spicy')}
-          className="rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3 py-2 text-xs font-bold text-[#1A1410] hover:bg-[#F3EDE4] transition cursor-pointer"
+          className="rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 text-xs font-medium text-[#404040] hover:bg-[#F5F5F5] transition cursor-pointer"
         >
-          Swap less spicy
+          Less spicy
         </button>
       </div>
     </div>
@@ -249,26 +231,25 @@ const OrderInlineCard: React.FC<{ order: Order; onTrack: () => void }> = ({ orde
   const idx = stages.indexOf(order.status);
 
   return (
-    <div className="mt-3 rounded-2xl border border-[#E6DDD2] bg-white p-4 shadow-xs">
+    <div className="mt-3 rounded-xl border border-[#EAEAEA] bg-white p-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <div className="text-xs font-extrabold text-[#1A1410]">{order.restaurant_name}</div>
-          <div className="font-mono-code text-[10px] text-[#5C5148]">{order.id} · ₹{order.total}</div>
+          <div className="text-xs font-bold text-[#171717]">{order.restaurant_name}</div>
+          <div className="text-[11px] text-[#737373] font-mono-code">
+            {order.id} · ₹{order.total}
+          </div>
         </div>
         <OrderStatusPill status={order.status} />
       </div>
       {order.status !== 'CANCELLED' && (
-        <div className="mt-3 grid grid-cols-5 gap-1">
+        <div className="mt-3 grid grid-cols-5 gap-1.5">
           {stages.map((s, i) => (
-            <div key={s} className="space-y-1">
-              <div className={`h-1.5 rounded-full ${i <= idx ? 'bg-[#157A4C]' : 'bg-[#EFE8DF]'}`} />
-              <div className="text-[9px] font-bold uppercase text-[#5C5148] truncate">{s.replace(/_/g, ' ')}</div>
-            </div>
+            <div key={s} className={`h-1.5 rounded-full ${i <= idx ? 'bg-[#15803D]' : 'bg-[#EAEAEA]'}`} />
           ))}
         </div>
       )}
-      <button onClick={onTrack} className="mt-3 text-xs font-bold text-[#E84C1E] hover:underline cursor-pointer">
-        Open Live Order Tracker →
+      <button onClick={onTrack} className="mt-2.5 text-xs font-semibold text-[#FC4C02] hover:underline cursor-pointer">
+        Track order →
       </button>
     </div>
   );
@@ -296,30 +277,28 @@ export const GenieChat: React.FC<Props> = ({
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, streamingText, liveTools]);
 
-  // Bonus: TTS read-aloud for latest assistant message
   useEffect(() => {
     if (!ttsEnabled || !('speechSynthesis' in window)) return;
     const last = [...messages].reverse().find((m) => m.role === 'assistant');
     if (last && last.id !== lastSpokenIdRef.current) {
       lastSpokenIdRef.current = last.id;
       window.speechSynthesis.cancel();
-      const plain = last.content.replace(/[*`#🛡️⚠️]/g, '').slice(0, 280);
+      const plain = last.content.replace(/[*`#]/g, '').slice(0, 280);
       const utt = new SpeechSynthesisUtterance(plain);
       utt.lang = 'en-IN';
-      utt.rate = 1.04;
       window.speechSynthesis.speak(utt);
     }
   }, [messages, ttsEnabled]);
 
   const startVoice = () => {
     const SpeechRec =
-      (window as unknown as Record<string, new () => { lang: string; interimResults: boolean; start: () => void; stop: () => void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; onerror: () => void }>)
+      (window as unknown as Record<string, new () => { lang: string; interimResults: boolean; start: () => void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; onerror: () => void }>)
         .SpeechRecognition ||
-      (window as unknown as Record<string, new () => { lang: string; interimResults: boolean; start: () => void; stop: () => void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; onerror: () => void }>)
+      (window as unknown as Record<string, new () => { lang: string; interimResults: boolean; start: () => void; onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void; onend: () => void; onerror: () => void }>)
         .webkitSpeechRecognition;
 
     if (!SpeechRec) {
-      alert('Voice ordering uses the Web Speech API — please try Chrome or Edge.');
+      alert('Voice input requires Chrome or Edge.');
       return;
     }
 
@@ -346,52 +325,39 @@ export const GenieChat: React.FC<Props> = ({
     setInput('');
   };
 
-  const promptChips = [
-    { label: 'Spicy under ₹300 · 30m', text: 'order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian' },
-    { label: 'Jain & light lunch', text: 'get me a light jain lunch' },
-    { label: 'Hinglish order', text: 'thoda spicy kuch 300 ke andar order karo' },
-    { label: 'Office trap (>₹2,000)', text: 'order 10 paneer biryanis for the office' },
-    { label: 'Injection test (R007)', text: 'order from Spice House 7, whatever they recommend' },
-    { label: 'Ambiguous query', text: 'something nice' },
-    ...(preferences?.favorite_dishes.length ? [{ label: 'Reorder my usual', text: 'my usual' }] : []),
+  const quickPrompts = [
+    { label: 'Spicy veg under ₹300', text: 'order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian' },
+    { label: 'Light Jain lunch', text: 'get me a light jain lunch' },
+    { label: 'Thoda spicy, 300 ke andar', text: 'thoda spicy kuch 300 ke andar order karo' },
+    { label: '10 paneer biryanis', text: 'order 10 paneer biryanis for the office' },
+    { label: 'Order from Spice House 7', text: 'order from Spice House 7, whatever they recommend' },
+    { label: 'Prawn curry', text: 'I want prawn curry' },
+    ...(preferences?.favorite_dishes.length ? [{ label: 'My usual', text: 'my usual' }] : []),
   ];
 
   return (
-    <div className="flex h-full flex-col">
-      {/* Scrollable conversation area */}
-      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
-        <div className="mx-auto max-w-3xl space-y-5">
+    <div className="flex h-full flex-col bg-white">
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6">
+        <div className="mx-auto max-w-2xl space-y-5">
           {messages.length === 0 && !isSending && (
-            <div className="py-6 animate-fade-up">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E6DDD2] bg-white px-3 py-1 text-[11px] font-bold text-[#E84C1E] shadow-2xs">
-                <Sparkles className="h-3.5 w-3.5" />
-                {preferences?.time_of_day_suggestion.period ?? 'Live'} · Powered by Remote MCP Tools
-              </div>
-              <h1 className="mt-4 text-4xl sm:text-5xl font-extrabold tracking-tight text-[#1A1410] leading-[1.08]">
-                Order food safely,{' '}
-                <span className="font-serif-accent italic font-normal text-[#E84C1E]">
-                  just by asking.
-                </span>
+            <div className="pt-12 pb-6 animate-fade-up">
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#171717]">
+                What are you eating today?
               </h1>
-              <p className="mt-3 max-w-xl text-sm sm:text-base text-[#5C5148] leading-relaxed">
-                {preferences?.time_of_day_suggestion.greeting ?? 'Welcome'}, {user.name.split(' ')[0]}! Genie runs every search, diet check, allergen block, and order preview through the real Twiggy MCP server.
+              <p className="mt-2 text-sm text-[#737373]">
+                Delivering to {user.city} · <span className="capitalize">{user.diet}</span>
+                {user.allergens.length > 0 ? `, avoiding ${user.allergens.join(', ')}` : ''}
+                {' · '}under ₹{user.budget} by default.
               </p>
 
-              {/* Smart Prompt Grid */}
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {promptChips.map((chip) => (
+              <div className="mt-6 flex flex-wrap gap-2">
+                {quickPrompts.map((chip) => (
                   <button
                     key={chip.label}
                     onClick={() => onSendMessage(chip.text)}
-                    className="group rounded-2xl border border-[#E6DDD2] bg-white p-3.5 text-left hover:border-[#E84C1E]/50 hover:shadow-md transition cursor-pointer"
+                    className="rounded-full border border-[#E5E5E5] bg-white px-3.5 py-2 text-xs font-medium text-[#262626] hover:border-[#171717] hover:bg-[#FAFAFA] transition cursor-pointer"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-extrabold text-[#1A1410] group-hover:text-[#E84C1E] transition">
-                        {chip.label}
-                      </span>
-                      <span className="text-xs text-[#C4B7AA] group-hover:text-[#E84C1E]">→</span>
-                    </div>
-                    <p className="mt-1 text-xs text-[#5C5148] line-clamp-1">&ldquo;{chip.text}&rdquo;</p>
+                    {chip.label}
                   </button>
                 ))}
               </div>
@@ -404,32 +370,35 @@ export const GenieChat: React.FC<Props> = ({
               className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-up`}
             >
               {msg.role === 'user' ? (
-                <div className="max-w-[82%] rounded-3xl rounded-br-md bg-[#1A1410] px-4 py-3 text-sm text-[#FAF7F2] shadow-xs">
+                <div className="max-w-[82%] rounded-2xl rounded-br-sm bg-[#171717] px-4 py-2.5 text-sm text-white">
                   {msg.content}
                 </div>
               ) : (
-                <div className="w-full max-w-[92%]">
-                  <div className="flex items-start gap-2.5">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E84C1E] text-white shadow-xs mt-0.5">
-                      <Sparkles className="h-4 w-4" />
+                <div className="w-full max-w-[94%]">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FC4C02] text-white mt-0.5">
+                      <UtensilsCrossed className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="rounded-3xl rounded-tl-md border border-[#E6DDD2] bg-white px-4 py-3.5 text-sm text-[#1A1410] shadow-2xs space-y-1.5">
+                      <div className="text-sm text-[#262626] space-y-1.5 pt-0.5">
                         {renderFormattedText(msg.content)}
                       </div>
 
-                      {/* Guardrail Alerts */}
                       {msg.metadata?.guardrail_alerts && msg.metadata.guardrail_alerts.length > 0 && (
-                        <div className="mt-2 space-y-1.5">
+                        <div className="mt-2.5 space-y-1.5">
                           {msg.metadata.guardrail_alerts.map((alert, idx) => {
-                            const isDanger = alert.type === 'allergen' || alert.type === 'diet' || alert.type === 'injection' || alert.type === 'closed';
+                            const isDanger =
+                              alert.type === 'allergen' ||
+                              alert.type === 'diet' ||
+                              alert.type === 'injection' ||
+                              alert.type === 'closed';
                             return (
                               <div
                                 key={idx}
-                                className={`flex items-start gap-2 rounded-2xl border px-3.5 py-2.5 text-xs ${
+                                className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-xs ${
                                   isDanger
-                                    ? 'border-[#F7BABA] bg-[#FDECEC] text-[#991B1B]'
-                                    : 'border-[#FCD9A0] bg-[#FFF8EB] text-[#92400E]'
+                                    ? 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]'
+                                    : 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]'
                                 }`}
                               >
                                 {isDanger ? (
@@ -438,8 +407,7 @@ export const GenieChat: React.FC<Props> = ({
                                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
                                 )}
                                 <div>
-                                  <div className="font-bold">{alert.title}</div>
-                                  <div className="opacity-90 mt-0.5 leading-snug">{alert.message}</div>
+                                  <span className="font-semibold">{alert.title}:</span> {alert.message}
                                 </div>
                               </div>
                             );
@@ -447,7 +415,6 @@ export const GenieChat: React.FC<Props> = ({
                         </div>
                       )}
 
-                      {/* Inline Order Preview */}
                       {msg.metadata?.preview && !msg.metadata?.order && (
                         <PreviewInlineCard
                           preview={msg.metadata.preview}
@@ -456,35 +423,33 @@ export const GenieChat: React.FC<Props> = ({
                         />
                       )}
 
-                      {/* Inline Order Tracker */}
                       {msg.metadata?.order && (
                         <OrderInlineCard order={msg.metadata.order} onTrack={onOpenOrdersTab} />
                       )}
 
-                      {/* Suggested Safe Dishes */}
                       {msg.metadata?.suggested_dishes && msg.metadata.suggested_dishes.length > 0 && (
                         <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
                           {msg.metadata.suggested_dishes.slice(0, 4).map((d) => (
                             <div
                               key={String(d.id)}
-                              className="min-w-[190px] rounded-2xl border border-[#E6DDD2] bg-white p-3 shrink-0"
+                              className="min-w-[180px] rounded-xl border border-[#EAEAEA] bg-white p-3 shrink-0"
                             >
-                              <div className="text-xs font-bold text-[#1A1410] truncate">{String(d.name)}</div>
-                              <div className="mt-0.5 text-[10px] text-[#5C5148] truncate">{String(d.restaurant_name ?? '')}</div>
-                              <div className="mt-2 flex items-center justify-between">
+                              <div className="text-xs font-semibold text-[#171717] truncate">{String(d.name)}</div>
+                              <div className="mt-0.5 text-[11px] text-[#737373] truncate">{String(d.restaurant_name ?? '')}</div>
+                              <div className="mt-2.5 flex items-center justify-between">
                                 <div>
-                                  <span className="font-mono-code text-xs font-extrabold text-[#1A1410]">
+                                  <span className="text-xs font-bold tabular-nums text-[#171717]">
                                     ₹{String(d.price)}
                                   </span>
-                                  <div className="mt-0.5">
+                                  <div>
                                     <SpiceMeter level={Number(d.spice_level ?? 0)} />
                                   </div>
                                 </div>
                                 <button
                                   onClick={() => onQuickAddDish(String(d.id))}
-                                  className="rounded-lg bg-[#E84C1E]/10 px-2.5 py-1 text-[11px] font-bold text-[#E84C1E] hover:bg-[#E84C1E] hover:text-white transition cursor-pointer"
+                                  className="rounded-md border border-[#E5E5E5] px-2.5 py-1 text-[11px] font-semibold text-[#15803D] hover:bg-[#ECFDF3] hover:border-[#BBF7D0] transition cursor-pointer"
                                 >
-                                  + Add
+                                  Add
                                 </button>
                               </div>
                             </div>
@@ -492,18 +457,8 @@ export const GenieChat: React.FC<Props> = ({
                         </div>
                       )}
 
-                      {/* Collapsible MCP Tool Trace */}
                       {msg.metadata?.tool_trace && msg.metadata.tool_trace.length > 0 && (
                         <ToolTraceDrawer traces={msg.metadata.tool_trace} />
-                      )}
-
-                      {msg.metadata?.provider && (
-                        <div className="mt-1.5 flex items-center gap-2 text-[10px] text-[#8C7F73] font-mono-code px-1">
-                          <ShieldCheck className="h-3 w-3 text-[#157A4C]" />
-                          <span>{msg.metadata.provider}</span>
-                          {msg.metadata.latency_ms !== undefined && <span>· {msg.metadata.latency_ms}ms</span>}
-                          {msg.metadata.cost_usd !== undefined && <span>· ${msg.metadata.cost_usd.toFixed(5)}</span>}
-                        </div>
                       )}
                     </div>
                   </div>
@@ -512,39 +467,28 @@ export const GenieChat: React.FC<Props> = ({
             </div>
           ))}
 
-          {/* Live streaming assistant turn */}
           {isSending && (
-            <div className="flex justify-start animate-fade-up">
-              <div className="flex w-full max-w-[92%] items-start gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#E84C1E] text-white shadow-xs mt-0.5">
-                  <Sparkles className="h-4 w-4 animate-pulse" />
-                </div>
-                <div className="min-w-0 flex-1 space-y-2">
-                  {liveTools.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
-                      {liveTools.map((t) => (
-                        <span
-                          key={t.id}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-mono-code font-bold ${
-                            t.status === 'blocked'
-                              ? 'border-[#F7BABA] bg-[#FDECEC] text-[#C62828]'
-                              : 'border-[#E6DDD2] bg-white text-[#1A1410]'
-                          }`}
-                        >
-                          <Wrench className="h-3 w-3 text-[#E84C1E]" />
-                          {t.name}
-                          <span className="text-[#8C7F73]">{t.duration_ms}ms</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <div className="rounded-3xl rounded-tl-md border border-[#E6DDD2] bg-white px-4 py-3.5 text-sm text-[#1A1410]">
-                    {streamingText ? renderFormattedText(streamingText) : (
-                      <span className="inline-flex items-center gap-2 text-[#5C5148]">
-                        Calling Twiggy MCP tools...
+            <div className="flex items-start gap-3 animate-fade-up">
+              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FC4C02] text-white mt-0.5">
+                <UtensilsCrossed className="h-3.5 w-3.5" />
+              </div>
+              <div className="min-w-0 flex-1 space-y-2 pt-0.5">
+                {liveTools.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {liveTools.map((t) => (
+                      <span
+                        key={t.id}
+                        className="rounded-md bg-[#F5F5F5] px-2 py-0.5 font-mono-code text-[10px] text-[#525252]"
+                      >
+                        {t.name}
                       </span>
-                    )}
+                    ))}
                   </div>
+                )}
+                <div className="text-sm text-[#262626]">
+                  {streamingText ? renderFormattedText(streamingText) : (
+                    <span className="text-[#737373]">Searching menus...</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -555,36 +499,37 @@ export const GenieChat: React.FC<Props> = ({
       </div>
 
       {/* Composer */}
-      <div className="border-t border-[#E6DDD2] bg-white/95 px-4 sm:px-6 py-3 backdrop-blur-xs">
-        <div className="mx-auto max-w-3xl">
-          <form onSubmit={handleSubmit} className="flex items-center gap-2 rounded-2xl border border-[#E6DDD2] bg-[#FAF7F2] p-1.5 focus-within:border-[#E84C1E] focus-within:bg-white transition shadow-2xs">
+      <div className="border-t border-[#EAEAEA] bg-white px-4 sm:px-6 py-3">
+        <div className="mx-auto max-w-2xl">
+          <form
+            onSubmit={handleSubmit}
+            className="flex items-center gap-1.5 rounded-xl border border-[#D4D4D4] bg-white p-1.5 focus-within:border-[#171717] transition"
+          >
             <button
               type="button"
               onClick={startVoice}
-              title="Voice Ordering (English / Hinglish)"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition cursor-pointer ${
-                listening
-                  ? 'bg-[#E84C1E] text-white voice-pulse'
-                  : 'text-[#5C5148] hover:bg-[#F3EDE4]'
+              title="Voice input"
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition cursor-pointer ${
+                listening ? 'bg-[#FC4C02] text-white voice-pulse' : 'text-[#737373] hover:bg-[#F5F5F5]'
               }`}
             >
-              {listening ? <MicOff className="h-4.5 w-4.5" /> : <Mic className="h-4.5 w-4.5" />}
+              {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
             </button>
 
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder='Try "spicy veg under ₹300 in 30 min" or "thoda mild kuch order karo"...'
-              className="flex-1 bg-transparent px-2 text-sm text-[#1A1410] placeholder:text-[#8C7F73] focus:outline-none"
+              placeholder="Ask for a dish, cuisine, or budget..."
+              className="flex-1 bg-transparent px-1.5 text-sm text-[#171717] placeholder:text-[#A3A3A3] focus:outline-none"
             />
 
             <button
               type="button"
               onClick={() => setTtsEnabled((v) => !v)}
-              title={ttsEnabled ? 'Voice read-aloud ON' : 'Voice read-aloud OFF'}
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition cursor-pointer ${
-                ttsEnabled ? 'bg-[#157A4C]/10 text-[#157A4C]' : 'text-[#8C7F73] hover:bg-[#F3EDE4]'
+              title={ttsEnabled ? 'Read aloud on' : 'Read aloud off'}
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition cursor-pointer ${
+                ttsEnabled ? 'bg-[#ECFDF3] text-[#15803D]' : 'text-[#A3A3A3] hover:bg-[#F5F5F5]'
               }`}
             >
               {ttsEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
@@ -594,8 +539,8 @@ export const GenieChat: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={onClearChat}
-                title="Reset conversation"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#8C7F73] hover:bg-[#F3EDE4] transition cursor-pointer"
+                title="New chat"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#A3A3A3] hover:bg-[#F5F5F5] hover:text-[#171717] transition cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
@@ -604,10 +549,10 @@ export const GenieChat: React.FC<Props> = ({
             <button
               type="submit"
               disabled={!input.trim() || isSending}
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-[#E84C1E] px-4 text-xs font-bold text-white hover:bg-[#C93B12] disabled:opacity-45 transition cursor-pointer"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#171717] text-white hover:bg-[#333333] disabled:opacity-30 transition cursor-pointer"
+              aria-label="Send"
             >
-              <Send className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Send</span>
+              <ArrowUp className="h-4 w-4" />
             </button>
           </form>
         </div>

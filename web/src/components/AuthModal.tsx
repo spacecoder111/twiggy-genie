@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShieldCheck, Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { api, setStoredToken } from '../api';
 import { ALL_ALLERGENS, ALL_CITIES, type Diet, type User } from '../types';
 
@@ -14,9 +14,9 @@ interface Props {
 
 const DIET_OPTIONS: Array<{ value: Diet; label: string; desc: string }> = [
   { value: 'veg', label: 'Vegetarian', desc: 'Veg dishes only' },
-  { value: 'jain', label: 'Jain', desc: 'Veg + Jain-friendly only' },
-  { value: 'eggetarian', label: 'Eggetarian', desc: 'Veg & egg dishes' },
-  { value: 'nonveg', label: 'Non-Veg', desc: 'All dishes allowed' },
+  { value: 'jain', label: 'Jain', desc: 'No onion, garlic, or root veg' },
+  { value: 'eggetarian', label: 'Eggetarian', desc: 'Veg and egg dishes' },
+  { value: 'nonveg', label: 'Non-veg', desc: 'All menu items' },
 ];
 
 export const AuthModal: React.FC<Props> = ({
@@ -92,89 +92,83 @@ export const AuthModal: React.FC<Props> = ({
         onAuthenticated(res.user, res.token);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Action failed');
+      setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1A1410]/40 p-4 backdrop-blur-xs">
-      <div className="relative w-full max-w-lg rounded-3xl border border-[#E6DDD2] bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto animate-fade-up">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]">
+      <div className="relative w-full max-w-md rounded-2xl border border-[#EAEAEA] bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto animate-fade-up">
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 rounded-full p-2 text-[#5C5148] hover:bg-[#F3EDE4] transition"
+          className="absolute right-4 top-4 rounded-lg p-1.5 text-[#737373] hover:bg-[#F5F5F5] hover:text-[#171717] transition cursor-pointer"
           aria-label="Close"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
 
-        <div className="mb-5">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#157A4C]/10 px-3 py-1 text-[11px] font-bold text-[#157A4C]">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Code-Enforced Safety Profile
-          </div>
-          <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#1A1410]">
-            {mode === 'profile' ? 'Your Food Safety Profile' : authTab === 'login' ? 'Welcome back' : 'Create your Twiggy account'}
-          </h2>
-          <p className="mt-1 text-sm text-[#5C5148]">
-            {mode === 'profile'
-              ? 'Changes apply immediately to both Genie Chat and external MCP tool calls.'
-              : 'Every cart, order, and MCP token is strictly isolated to one user.'}
-          </p>
-        </div>
+        <h2 className="text-xl font-bold tracking-tight text-[#171717]">
+          {mode === 'profile' ? 'Preferences & address' : authTab === 'login' ? 'Sign in to Twiggy' : 'Create an account'}
+        </h2>
+        <p className="mt-1 text-xs text-[#737373]">
+          {mode === 'profile'
+            ? 'Your diet and allergy settings block unsafe dishes across web and API.'
+            : 'Keep your delivery address, allergies, and order history in one place.'}
+        </p>
 
         {mode === 'auth' && (
-          <div className="mb-5 flex gap-1.5 rounded-xl bg-[#F3EDE4] p-1">
+          <div className="mt-4 flex gap-1 rounded-lg bg-[#F5F5F5] p-1">
             <button
               type="button"
               onClick={() => setAuthTab('login')}
-              className={`flex-1 rounded-lg py-2 text-sm font-bold transition ${
-                authTab === 'login' ? 'bg-white text-[#1A1410] shadow-xs' : 'text-[#5C5148] hover:text-[#1A1410]'
+              className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition cursor-pointer ${
+                authTab === 'login' ? 'bg-white text-[#171717] shadow-xs' : 'text-[#737373]'
               }`}
             >
-              Sign In
+              Sign in
             </button>
             <button
               type="button"
               onClick={() => setAuthTab('signup')}
-              className={`flex-1 rounded-lg py-2 text-sm font-bold transition ${
-                authTab === 'signup' ? 'bg-white text-[#1A1410] shadow-xs' : 'text-[#5C5148] hover:text-[#1A1410]'
+              className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition cursor-pointer ${
+                authTab === 'signup' ? 'bg-white text-[#171717] shadow-xs' : 'text-[#737373]'
               }`}
             >
-              Sign Up
+              Sign up
             </button>
           </div>
         )}
 
         {error && (
-          <div className="mb-4 rounded-xl border border-[#F7BABA] bg-[#FDECEC] px-3.5 py-2.5 text-sm font-medium text-[#B91C1C]">
+          <div className="mt-4 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#B91C1C]">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           {mode === 'auth' && (
             <>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5C5148] mb-1">Email</label>
+                <label className="block text-xs font-medium text-[#404040] mb-1">Email</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#E84C1E] focus:outline-none focus:bg-white"
+                  className="w-full rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 text-sm focus:border-[#171717] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5C5148] mb-1">Password</label>
+                <label className="block text-xs font-medium text-[#404040] mb-1">Password</label>
                 <input
                   type="password"
                   required
                   minLength={6}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#E84C1E] focus:outline-none focus:bg-white"
+                  className="w-full rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 text-sm focus:border-[#171717] focus:outline-none"
                 />
               </div>
             </>
@@ -182,55 +176,53 @@ export const AuthModal: React.FC<Props> = ({
 
           {(mode === 'profile' || authTab === 'signup') && (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5C5148] mb-1">Name</label>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">Name</label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#E84C1E] focus:outline-none focus:bg-white"
+                    className="w-full rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 text-sm focus:border-[#171717] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5C5148] mb-1">Default Budget (₹)</label>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">Budget (₹)</label>
                   <input
                     type="number"
                     min={50}
                     step={50}
                     value={budget}
                     onChange={(e) => setBudget(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3.5 py-2.5 text-sm font-mono-code focus:border-[#E84C1E] focus:outline-none focus:bg-white"
+                    className="w-full rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 text-sm font-mono-code focus:border-[#171717] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5C5148] mb-1.5">Diet Preference</label>
+                <label className="block text-xs font-medium text-[#404040] mb-1.5">Diet</label>
                 <div className="grid grid-cols-2 gap-2">
                   {DIET_OPTIONS.map((opt) => (
                     <button
                       type="button"
                       key={opt.value}
                       onClick={() => setDiet(opt.value)}
-                      className={`rounded-xl border p-2.5 text-left transition ${
+                      className={`rounded-lg border p-2.5 text-left transition cursor-pointer ${
                         diet === opt.value
-                          ? 'border-[#157A4C] bg-[#E6F4EC] text-[#157A4C]'
-                          : 'border-[#E6DDD2] bg-[#FAF7F2] text-[#1A1410] hover:border-[#D5C8B8]'
+                          ? 'border-[#15803D] bg-[#ECFDF3] text-[#15803D]'
+                          : 'border-[#E5E5E5] bg-white text-[#171717] hover:bg-[#FAFAFA]'
                       }`}
                     >
-                      <div className="text-sm font-bold">{opt.label}</div>
-                      <div className="text-[11px] opacity-80">{opt.desc}</div>
+                      <div className="text-xs font-semibold">{opt.label}</div>
+                      <div className="text-[11px] opacity-75">{opt.desc}</div>
                     </button>
                   ))}
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#5C5148] mb-1.5">
-                  Allergens to Block (Strictly Enforced in Code)
-                </label>
+                <label className="block text-xs font-medium text-[#404040] mb-1.5">Allergies to avoid</label>
                 <div className="flex flex-wrap gap-1.5">
                   {ALL_ALLERGENS.map((a) => {
                     const active = allergens.includes(a);
@@ -239,13 +231,12 @@ export const AuthModal: React.FC<Props> = ({
                         type="button"
                         key={a}
                         onClick={() => toggleAllergen(a)}
-                        className={`rounded-full border px-3 py-1 text-xs font-bold capitalize transition ${
+                        className={`rounded-full border px-2.5 py-1 text-xs font-medium capitalize transition cursor-pointer ${
                           active
-                            ? 'border-[#C62828] bg-[#FDECEC] text-[#C62828]'
-                            : 'border-[#E6DDD2] bg-white text-[#5C5148] hover:border-[#D5C8B8]'
+                            ? 'border-[#DC2626] bg-[#FEF2F2] text-[#DC2626]'
+                            : 'border-[#E5E5E5] bg-white text-[#525252] hover:bg-[#F5F5F5]'
                         }`}
                       >
-                        {active ? '✕ ' : '+ '}
                         {a.replace('_', ' ')}
                       </button>
                     );
@@ -253,13 +244,13 @@ export const AuthModal: React.FC<Props> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5C5148] mb-1">City</label>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">City</label>
                   <select
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#E84C1E] focus:outline-none focus:bg-white"
+                    className="w-full rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 text-sm focus:border-[#171717] focus:outline-none"
                   >
                     {ALL_CITIES.map((c) => (
                       <option key={c} value={c}>
@@ -269,12 +260,12 @@ export const AuthModal: React.FC<Props> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#5C5148] mb-1">Delivery Address</label>
+                  <label className="block text-xs font-medium text-[#404040] mb-1">Delivery address</label>
                   <input
                     type="text"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    className="w-full rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3.5 py-2.5 text-sm focus:border-[#E84C1E] focus:outline-none focus:bg-white"
+                    className="w-full rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 text-sm focus:border-[#171717] focus:outline-none"
                   />
                 </div>
               </div>
@@ -284,39 +275,36 @@ export const AuthModal: React.FC<Props> = ({
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[#E84C1E] py-3 text-sm font-bold text-white shadow-sm hover:bg-[#C93B12] disabled:opacity-60 transition cursor-pointer"
+            className="w-full rounded-lg bg-[#FC4C02] py-2.5 text-sm font-semibold text-white hover:bg-[#E04300] disabled:opacity-60 transition cursor-pointer"
           >
             {loading
               ? 'Saving...'
               : mode === 'profile'
-              ? 'Save Safety Profile'
+              ? 'Save changes'
               : authTab === 'login'
-              ? 'Sign In'
-              : 'Create Account'}
+              ? 'Sign in'
+              : 'Create account'}
           </button>
         </form>
 
         {mode === 'auth' && (
-          <div className="mt-4 pt-4 border-t border-[#E6DDD2]">
-            <button
-              type="button"
-              onClick={handleDemo}
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] py-2.5 text-sm font-bold text-[#1A1410] hover:bg-[#F3EDE4] transition cursor-pointer"
-            >
-              <Sparkles className="h-4 w-4 text-[#E84C1E]" />
-              One-Click Demo Account (Veg · No Peanut · Bengaluru)
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleDemo}
+            disabled={loading}
+            className="mt-3 w-full rounded-lg border border-[#E5E5E5] bg-white py-2 text-xs font-semibold text-[#171717] hover:bg-[#F5F5F5] transition cursor-pointer"
+          >
+            Continue with demo account
+          </button>
         )}
 
         {mode === 'profile' && user && (
-          <div className="mt-4 pt-4 border-t border-[#E6DDD2] flex items-center justify-between text-xs text-[#5C5148]">
-            <span className="font-mono-code truncate mr-2">{user.email}</span>
+          <div className="mt-4 pt-3.5 border-t border-[#EAEAEA] flex items-center justify-between text-xs text-[#737373]">
+            <span className="truncate mr-2">{user.email}</span>
             <button
               type="button"
               onClick={onLogout}
-              className="font-bold text-[#C62828] hover:underline shrink-0 cursor-pointer"
+              className="font-semibold text-[#DC2626] hover:underline shrink-0 cursor-pointer"
             >
               Sign out
             </button>

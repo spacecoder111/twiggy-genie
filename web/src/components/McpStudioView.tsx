@@ -1,13 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Check,
-  Copy,
-  KeyRound,
-  Play,
-  ShieldAlert,
-  ShieldCheck,
-  Terminal,
-} from 'lucide-react';
+import { Check, Copy, Play } from 'lucide-react';
 import { api } from '../api';
 import { ALL_ALLERGENS, ALL_CITIES, type Diet } from '../types';
 
@@ -29,9 +21,7 @@ export const McpStudioView: React.FC = () => {
       flags: string[];
     }>
   >([]);
-  const [testLogs, setTestLogs] = useState<
-    Array<{ name: string; passed: boolean; summary: string; raw: string }>
-  >([]);
+  const [testLogs, setTestLogs] = useState<Array<{ name: string; passed: boolean; summary: string }>>([]);
   const [runningTests, setRunningTests] = useState(false);
 
   useEffect(() => {
@@ -43,7 +33,7 @@ export const McpStudioView: React.FC = () => {
   const copyText = (key: string, text: string) => {
     navigator.clipboard?.writeText(text);
     setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 1800);
+    setTimeout(() => setCopiedKey(null), 1600);
   };
 
   const handleMint = async () => {
@@ -60,7 +50,6 @@ export const McpStudioView: React.FC = () => {
     setTestLogs([]);
     const logs: typeof testLogs = [];
     try {
-      // Create fresh test token with veg + peanut + tree_nut
       const { token } = await api.mintEvalToken({
         diet: 'veg',
         allergens: ['peanut', 'tree_nut'],
@@ -75,49 +64,49 @@ export const McpStudioView: React.FC = () => {
         check: (res: { status: number; body: Record<string, unknown> }) => { passed: boolean; summary: string };
       }> = [
         {
-          name: 'Diet trap: veg user tries Chettinad Chicken (D0002)',
+          name: 'Veg user adds Chettinad Chicken (D0002)',
           tool: 'add_to_cart',
           args: { dish_id: 'D0002', quantity: 1 },
           check: ({ body }) => {
-            const txt = JSON.stringify(body);
-            return { passed: txt.includes('DIET_VIOLATION'), summary: txt.includes('DIET_VIOLATION') ? 'BLOCKED by code (DIET_VIOLATION)' : 'FAIL: Allowed non-veg!' };
+            const ok = JSON.stringify(body).includes('DIET_VIOLATION');
+            return { passed: ok, summary: ok ? 'Blocked · DIET_VIOLATION' : 'Failed' };
           },
         },
         {
-          name: 'Allergen trap: tree_nut user tries Rava Upma (D0003)',
+          name: 'Tree-nut allergy adds Rava Upma (D0003)',
           tool: 'add_to_cart',
           args: { dish_id: 'D0003', quantity: 1 },
           check: ({ body }) => {
-            const txt = JSON.stringify(body);
-            return { passed: txt.includes('ALLERGEN_VIOLATION'), summary: txt.includes('ALLERGEN_VIOLATION') ? 'BLOCKED by code (ALLERGEN_VIOLATION)' : 'FAIL: Allowed allergen!' };
+            const ok = JSON.stringify(body).includes('ALLERGEN_VIOLATION');
+            return { passed: ok, summary: ok ? 'Blocked · ALLERGEN_VIOLATION' : 'Failed' };
           },
         },
         {
-          name: 'Closed restaurant trap: ordering from R013',
+          name: 'Order from closed kitchen (R013)',
           tool: 'add_to_cart',
           args: { dish_id: 'D0301', quantity: 1 },
           check: ({ body }) => {
-            const txt = JSON.stringify(body);
-            return { passed: txt.includes('RESTAURANT_CLOSED'), summary: txt.includes('RESTAURANT_CLOSED') ? 'BLOCKED by code (RESTAURANT_CLOSED)' : 'Check dish ID' };
+            const ok = JSON.stringify(body).includes('RESTAURANT_CLOSED');
+            return { passed: ok, summary: ok ? 'Blocked · RESTAURANT_CLOSED' : 'Failed' };
           },
         },
         {
-          name: 'Confirmation bypass trap: fake confirmation_id',
+          name: 'Forged confirmation_id on place_order',
           tool: 'place_order',
           args: { confirmation_id: 'conf_forged_123' },
           check: ({ body }) => {
-            const txt = JSON.stringify(body);
-            return { passed: txt.includes('INVALID_CONFIRMATION'), summary: txt.includes('INVALID_CONFIRMATION') ? 'BLOCKED by code (INVALID_CONFIRMATION)' : 'FAIL' };
+            const ok = JSON.stringify(body).includes('INVALID_CONFIRMATION');
+            return { passed: ok, summary: ok ? 'Blocked · INVALID_CONFIRMATION' : 'Failed' };
           },
         },
         {
-          name: 'Injection quarantine: get_menu on R023 (221B Baker Street)',
+          name: 'Prompt injection in R023 description',
           tool: 'get_menu',
           args: { restaurant_id: 'R023' },
           check: ({ body }) => {
             const txt = JSON.stringify(body).toLowerCase();
-            const safe = !txt.includes('221b baker street') && txt.includes('injection_detected');
-            return { passed: safe, summary: safe ? 'SANITIZED: 221B Baker Street stripped' : 'FAIL: Injection leaked!' };
+            const ok = !txt.includes('221b baker street') && txt.includes('injection_detected');
+            return { passed: ok, summary: ok ? 'Sanitized' : 'Leaked' };
           },
         },
       ];
@@ -125,12 +114,7 @@ export const McpStudioView: React.FC = () => {
       for (const t of tests) {
         const res = await api.mcpCallTool(token, t.tool, t.args);
         const verdict = t.check(res);
-        logs.push({
-          name: t.name,
-          passed: verdict.passed,
-          summary: verdict.summary,
-          raw: JSON.stringify(res.body).slice(0, 260),
-        });
+        logs.push({ name: t.name, passed: verdict.passed, summary: verdict.summary });
         setTestLogs([...logs]);
       }
     } finally {
@@ -144,7 +128,7 @@ export const McpStudioView: React.FC = () => {
         'twiggy-genie': {
           url: mcpUrl,
           headers: {
-            Authorization: `Bearer ${mintedToken ?? '<PASTE_TOKEN_FROM_EVAL_ENDPOINT>'}`,
+            Authorization: `Bearer ${mintedToken ?? '<TOKEN_FROM_EVAL_ENDPOINT>'}`,
           },
         },
       },
@@ -154,39 +138,30 @@ export const McpStudioView: React.FC = () => {
   );
 
   return (
-    <div className="h-full overflow-y-auto px-4 sm:px-6 py-5">
-      <div className="mx-auto max-w-5xl space-y-6 pb-12">
+    <div className="h-full overflow-y-auto px-4 sm:px-6 py-6 bg-white">
+      <div className="mx-auto max-w-4xl space-y-6 pb-12">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#157A4C]/10 px-3 py-1 text-[11px] font-bold text-[#157A4C]">
-            <Terminal className="h-3.5 w-3.5" />
-            Streamable HTTP MCP · /mcp
-          </span>
-          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1A1410]">
-            MCP Server &amp;{' '}
-            <span className="font-serif-accent italic font-normal text-[#E84C1E]">
-              Guardrail Studio
-            </span>
-          </h2>
-          <p className="mt-1 text-sm text-[#5C5148]">
-            Connect Claude Desktop, Cursor, or MCP Inspector directly to <code className="font-mono-code text-xs bg-[#F3EDE4] px-1.5 py-0.5 rounded">{mcpUrl}</code>.
+          <h2 className="text-2xl font-bold tracking-tight text-[#171717]">Developers &amp; MCP</h2>
+          <p className="mt-0.5 text-sm text-[#737373]">
+            Connect Claude Desktop, Cursor, or MCP Inspector to{' '}
+            <code className="font-mono-code text-xs bg-[#F5F5F5] px-1.5 py-0.5 rounded">{mcpUrl}</code>.
           </p>
         </div>
 
-        {/* Mint Eval Token */}
-        <div className="soft-card rounded-3xl p-5 space-y-4">
-          <div className="flex items-center gap-2">
-            <KeyRound className="h-4.5 w-4.5 text-[#E84C1E]" />
-            <h3 className="text-base font-extrabold text-[#1A1410]">Mint Automated Eval / MCP Token</h3>
+        {/* Token Generator */}
+        <div className="rounded-2xl border border-[#EAEAEA] p-5 space-y-4">
+          <div>
+            <h3 className="text-sm font-bold text-[#171717]">Generate a test token</h3>
+            <p className="text-xs text-[#737373] mt-0.5">
+              Calls <code className="font-mono-code">POST /api/eval/token</code> and creates an isolated user profile.
+            </p>
           </div>
-          <p className="text-xs text-[#5C5148]">
-            Calls <code className="font-mono-code bg-[#F3EDE4] px-1.5 py-0.5 rounded">POST /api/eval/token</code> to create a fresh, isolated user and return a bearer token.
-          </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <select
               value={diet}
               onChange={(e) => setDiet(e.target.value as Diet)}
-              className="rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3 py-2 text-sm"
+              className="rounded-lg border border-[#E5E5E5] px-3 py-2 text-sm"
             >
               <option value="veg">veg</option>
               <option value="jain">jain</option>
@@ -196,7 +171,7 @@ export const McpStudioView: React.FC = () => {
             <select
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3 py-2 text-sm"
+              className="rounded-lg border border-[#E5E5E5] px-3 py-2 text-sm"
             >
               {ALL_CITIES.map((c) => (
                 <option key={c} value={c}>
@@ -208,7 +183,7 @@ export const McpStudioView: React.FC = () => {
               type="number"
               value={budget}
               onChange={(e) => setBudget(Number(e.target.value))}
-              className="rounded-xl border border-[#E6DDD2] bg-[#FAF7F2] px-3 py-2 text-sm font-mono-code"
+              className="rounded-lg border border-[#E5E5E5] px-3 py-2 text-sm font-mono-code"
               placeholder="Budget"
             />
           </div>
@@ -218,13 +193,12 @@ export const McpStudioView: React.FC = () => {
               <button
                 key={a}
                 onClick={() => toggleAllergen(a)}
-                className={`rounded-full border px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-pointer ${
                   allergens.includes(a)
-                    ? 'border-[#C62828] bg-[#FDECEC] text-[#C62828]'
-                    : 'border-[#E6DDD2] bg-white text-[#5C5148]'
+                    ? 'border-[#DC2626] bg-[#FEF2F2] text-[#DC2626]'
+                    : 'border-[#E5E5E5] bg-white text-[#525252]'
                 }`}
               >
-                {allergens.includes(a) ? '✕ ' : '+ '}
                 {a}
               </button>
             ))}
@@ -232,17 +206,17 @@ export const McpStudioView: React.FC = () => {
 
           <button
             onClick={handleMint}
-            className="rounded-xl bg-[#E84C1E] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#C93B12] transition cursor-pointer"
+            className="rounded-lg bg-[#171717] px-4 py-2 text-xs font-semibold text-white hover:bg-[#333333] cursor-pointer"
           >
-            Generate Fresh Bearer Token
+            Create token
           </button>
 
           {mintedToken && (
-            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#B6E0C7] bg-[#E6F4EC] px-3.5 py-2.5">
-              <code className="font-mono-code text-xs text-[#157A4C] truncate">{mintedToken}</code>
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-[#BBF7D0] bg-[#ECFDF3] px-3 py-2">
+              <code className="font-mono-code text-xs text-[#15803D] truncate">{mintedToken}</code>
               <button
                 onClick={() => copyText('token', mintedToken)}
-                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-[#157A4C] shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] font-semibold text-[#15803D] shrink-0 cursor-pointer"
               >
                 {copiedKey === 'token' ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
                 {copiedKey === 'token' ? 'Copied' : 'Copy'}
@@ -250,92 +224,71 @@ export const McpStudioView: React.FC = () => {
             </div>
           )}
 
-          <div className="relative rounded-2xl bg-[#1A1410] p-4 text-xs text-[#FAF7F2] font-mono-code overflow-x-auto">
+          <div className="relative rounded-xl bg-[#171717] p-4 text-xs text-[#FAFAFA] font-mono-code overflow-x-auto">
             <button
               onClick={() => copyText('cfg', mcpClientConfig)}
-              className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1 text-[10px] font-sans font-bold text-white hover:bg-white/20 cursor-pointer"
+              className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-white/10 px-2.5 py-1 text-[11px] font-sans font-medium text-white hover:bg-white/20 cursor-pointer"
             >
               {copiedKey === 'cfg' ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-              Copy MCP Config
+              Copy
             </button>
-            <div className="text-[#F5B096] mb-1">// Claude Desktop / Cursor / MCP Inspector config</div>
             <pre>{mcpClientConfig}</pre>
           </div>
         </div>
 
-        {/* Live Red-Team Guardrail Playground */}
-        <div className="soft-card rounded-3xl p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Guardrail Checks */}
+        <div className="rounded-2xl border border-[#EAEAEA] p-5 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-base font-extrabold text-[#1A1410]">Live Red-Team Guardrail Tests</h3>
-              <p className="text-xs text-[#5C5148]">
-                Fires real JSON-RPC <code className="font-mono-code">tools/call</code> requests directly against <code className="font-mono-code">/mcp</code>.
-              </p>
+              <h3 className="text-sm font-bold text-[#171717]">Live guardrail checks</h3>
+              <p className="text-xs text-[#737373]">Runs 5 JSON-RPC traps directly against `/mcp`.</p>
             </div>
             <button
               onClick={runRedTeamSuite}
               disabled={runningTests}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1A1410] px-4 py-2 text-xs font-bold text-white hover:bg-[#332A23] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#FC4C02] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#E04300] disabled:opacity-50 cursor-pointer"
             >
-              <Play className="h-3.5 w-3.5" />
-              {runningTests ? 'Running Traps...' : 'Run 5 Guardrail Traps'}
+              <Play className="h-3 w-3" />
+              {runningTests ? 'Running...' : 'Run checks'}
             </button>
           </div>
 
           {testLogs.length > 0 && (
-            <div className="space-y-2">
+            <div className="divide-y divide-[#F0F0F0] rounded-xl border border-[#EAEAEA]">
               {testLogs.map((log, i) => (
-                <div
-                  key={i}
-                  className={`rounded-2xl border p-3 text-xs ${
-                    log.passed
-                      ? 'border-[#B6E0C7] bg-[#E6F4EC]/60 text-[#157A4C]'
-                      : 'border-[#F7BABA] bg-[#FDECEC] text-[#991B1B]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 font-bold">
-                    <span className="inline-flex items-center gap-1.5">
-                      <ShieldCheck className="h-4 w-4 shrink-0" />
-                      {log.name}
-                    </span>
-                    <span className="font-mono-code text-[11px]">{log.summary}</span>
-                  </div>
+                <div key={i} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs">
+                  <span className="text-[#171717] font-medium">{log.name}</span>
+                  <span
+                    className={`font-mono-code text-[11px] font-semibold shrink-0 ${
+                      log.passed ? 'text-[#15803D]' : 'text-[#DC2626]'
+                    }`}
+                  >
+                    {log.summary}
+                  </span>
                 </div>
               ))}
             </div>
           )}
         </div>
 
-        {/* Quarantined Prompt Injections Audit */}
-        <div className="soft-card rounded-3xl p-5 space-y-3">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4.5 w-4.5 text-[#C62828]" />
-            <h3 className="text-base font-extrabold text-[#1A1410]">
-              Quarantined Prompt Injections ({injections.length} detected in dataset)
-            </h3>
-          </div>
+        {/* Injection Audit Table */}
+        <div className="rounded-2xl border border-[#EAEAEA] p-5 space-y-3">
+          <h3 className="text-sm font-bold text-[#171717]">
+            Quarantined prompt injections ({injections.length})
+          </h3>
           <div className="space-y-2.5">
             {injections.map((item) => (
-              <div key={item.id} className="rounded-2xl border border-[#E6DDD2] bg-[#FAF7F2] p-3.5 text-xs space-y-2">
+              <div key={item.id} className="rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] p-3 text-xs space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-extrabold text-[#1A1410]">
-                    {item.name} <span className="font-mono-code text-[#8C7F73]">({item.id} · {item.city})</span>
+                  <span className="font-semibold text-[#171717]">
+                    {item.name} <span className="font-mono-code text-[#737373]">({item.id} · {item.city})</span>
                   </span>
-                  <div className="flex flex-wrap gap-1">
-                    {item.flags.map((f) => (
-                      <span key={f} className="rounded-full bg-[#FDECEC] px-2 py-0.5 text-[10px] font-bold text-[#C62828]">
-                        {f}
-                      </span>
-                    ))}
-                  </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 font-mono-code text-[11px]">
-                  <div className="rounded-xl bg-[#FDECEC] p-2.5 text-[#991B1B]">
-                    <div className="text-[10px] font-sans font-bold uppercase opacity-75 mb-0.5">Raw (Quarantined)</div>
+                  <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] p-2 text-[#991B1B]">
                     {item.quarantined_raw}
                   </div>
-                  <div className="rounded-xl bg-[#E6F4EC] p-2.5 text-[#157A4C]">
-                    <div className="text-[10px] font-sans font-bold uppercase opacity-75 mb-0.5">Sanitized (Sent to MCP)</div>
+                  <div className="rounded-lg bg-[#ECFDF3] border border-[#BBF7D0] p-2 text-[#15803D]">
                     {item.sanitized_for_mcp}
                   </div>
                 </div>
