@@ -69,6 +69,9 @@ async function runOpenAiCompatLoop(
   providerName: string
 ): Promise<OpenAiCompatResult> {
   const history = getRecentChatMessages(user.id, 8);
+  if (history.length > 0 && history[history.length - 1].role === 'user' && history[history.length - 1].content === message) {
+    history.pop();
+  }
   const messages: Array<Record<string, unknown>> = [
     { role: 'system', content: buildSystemPrompt(user) },
     ...history.map((m) => ({ role: m.role, content: m.content })),
@@ -156,12 +159,30 @@ async function runOpenAiCompatLoop(
   };
 }
 
+const GEMINI_SCHEMA_KEYS = new Set([
+  'type',
+  'description',
+  'properties',
+  'required',
+  'items',
+  'enum',
+  'nullable',
+]);
+
 function cleanGeminiSchema(schema: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(schema)) {
-    if (k === '$schema' || k === 'additionalProperties') continue;
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
-      out[k] = cleanGeminiSchema(v as Record<string, unknown>);
+    if (!GEMINI_SCHEMA_KEYS.has(k)) continue;
+    if (k === 'properties' && v && typeof v === 'object' && !Array.isArray(v)) {
+      const cleanedProps: Record<string, unknown> = {};
+      for (const [pk, pv] of Object.entries(v as Record<string, unknown>)) {
+        if (pv && typeof pv === 'object' && !Array.isArray(pv)) {
+          cleanedProps[pk] = cleanGeminiSchema(pv as Record<string, unknown>);
+        }
+      }
+      out.properties = cleanedProps;
+    } else if (k === 'items' && v && typeof v === 'object' && !Array.isArray(v)) {
+      out.items = cleanGeminiSchema(v as Record<string, unknown>);
     } else {
       out[k] = v;
     }
@@ -178,6 +199,14 @@ async function runGeminiLoop(
   onCallTool: (name: string, args: Record<string, unknown>) => Promise<{ isError: boolean; data: Record<string, unknown> }>
 ): Promise<OpenAiCompatResult> {
   const history = getRecentChatMessages(user.id, 8);
+  // api.ts persists the current user turn before invoking runGenieTurn; avoid duplicating it
+  if (history.length > 0 && history[history.length - 1].role === 'user' && history[history.length - 1].content === message) {
+    history.pop();
+  }
+  // Ensure history starts with a user turn for strict Gemini alternating role validation
+  while (history.length > 0 && history[0].role !== 'user') {
+    history.shift();
+  }
   const contents: Array<Record<string, unknown>> = [
     ...history.map((m) => ({
       role: m.role === 'assistant' ? 'model' : 'user',
@@ -186,18 +215,24 @@ async function runGeminiLoop(
     { role: 'user', parts: [{ text: message }] },
   ];
 
-  const functionDeclarations = toolDefs.map((t) => ({
-    name: t.name,
-    description: t.description ?? t.name,
-    parameters: cleanGeminiSchema(t.inputSchema),
-  }));
+  const functionDeclarations = toolDefs.map((t) => {
+    const cleaned = cleanGeminiSchema(t.inputSchema);
+    const props = cleaned.properties as Record<string, unknown> | undefined;
+    const hasProps = props && Object.keys(props).length > 0;
+    return hasProps
+      ? { name: t.name, description: t.description ?? t.name, parameters: cleaned }
+      : { name: t.name, description: t.description ?? t.name };
+  });
 
   let totalTokens = 0;
   for (let step = 0; step < 6; step++) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: buildSystemPrompt(user) }] },
         contents,
@@ -207,7 +242,7 @@ async function runGeminiLoop(
     });
 
     if (!res.ok) {
-      throw new Error(`Gemini API ${res.status}: ${await res.text()}`);
+      throw new Error(`Gemini API ${res.status}: ${(await res.text()).slice(0, 400)}`);
     }
 
     const json = (await res.json()) as {
@@ -242,10 +277,14 @@ async function runGeminiLoop(
     for (const part of fnCalls) {
       const fc = part.functionCall!;
       const result = await onCallTool(fc.name, fc.args ?? {});
+      const safeObj =
+        result.data && typeof result.data === 'object' && !Array.isArray(result.data)
+          ? result.data
+          : { result: result.data };
       responseParts.push({
         functionResponse: {
           name: fc.name,
-          response: result.data,
+          response: safeObj,
         },
       });
     }
