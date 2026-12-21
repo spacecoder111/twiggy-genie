@@ -61,3 +61,38 @@ The Genie web agent does **not** bypass the MCP server to call database helpers 
 ### 5. Database Portability
 
 We use Node 22's built-in `node:sqlite` (`DatabaseSync`) with WAL mode, foreign keys, and strict parameterized SQL so the entire app runs with zero native compilation on Windows, macOS, and Linux containers. For multi-replica horizontal scaling, swapping `server/src/db/index.ts` to Postgres/Neon preserves the entire service, MCP, and API contract.
+
+---
+
+## Data Model (SQLite Schema)
+
+All tables live in `server/src/db/index.ts` with `PRAGMA foreign_keys = ON`.
+
+| Table | Primary Key | Key Columns & Relationships |
+|---|---|---|
+| `users` | `id` | `email` (UNIQUE), `name`, `password_hash` (salted `scrypt`), `diet`, `allergens_json`, `city`, `address`, `lat`, `lng`, `budget`, `is_eval`, timestamps |
+| `sessions` | `token_hash` | SHA-256 hash of `twg_...` bearer token → `user_id` FK (`users.id`), `label`, `expires_at` |
+| `restaurants` | `id` (`R001`–`R120`) | `name`, `city`, `cuisine`, `description_raw` (quarantined), `description_safe` (MCP output), `injection_detected`, `injection_flags_json`, `lat`, `lng`, `rating`, `open_hours`, `is_open`, `price_band` |
+| `dishes` | `id` (`D0001`–`D3000`) | `restaurant_id` FK (`restaurants.id`), `name`, `veg_type`, `jain_friendly`, `spice_level`, `allergens_json`, `price`, `prep_minutes`, `rating` |
+| `cart_items` | `(user_id, dish_id)` | `restaurant_id` FK, `quantity` (`CHECK > 0`), `added_at` — strictly isolated per user |
+| `order_confirmations` | `id` (`conf_...`) | `user_id` FK, `restaurant_id`, `cart_hash` (SHA-256), `subtotal`, `delivery_fee`, `taxes`, `total`, `delivery_address`, `requires_high_value_confirm`, `expires_at`, `used_at` (single-use) |
+| `orders` | `id` (`ORD_...`) | `user_id` FK, `restaurant_id`, `restaurant_name`, `status`, totals, `delivery_address`, `estimated_eta_minutes`, `confirmation_id` (UNIQUE) |
+| `order_items` | `id` (autoinc) | `order_id` FK (`orders.id`), dish snapshot (`dish_id`, `name`, `quantity`, `unit_price`, `veg_type`, `jain_friendly`, `spice_level`, `allergens_json`) |
+| `order_events` | `id` (autoinc) | `order_id` FK (`orders.id`), `status`, `message`, `timestamp` — drives live SSE timeline |
+| `chat_messages` | `id` | `user_id` FK, `role` (`user`/`assistant`), `content`, `metadata_json` (tool trace, preview, alerts, pending action, latency, cost) |
+| `group_orders` | `code` | `host_user_id` FK, `restaurant_id` FK, `city`, `title`, `status` |
+| `group_order_items` | `id` | `group_code` FK (`group_orders.code`), `member_name`, `dish_id` FK, `quantity` |
+
+**Indexes:** `idx_restaurants_city`, `idx_restaurants_cuisine`, `idx_dishes_restaurant`, `idx_dishes_veg`, `idx_dishes_price`, `idx_orders_user`, `idx_orders_status`, `idx_chat_user`.
+
+---
+
+## Trade-Offs
+
+| Decision | Benefit | Trade-Off / Next Step |
+|---|---|---|
+| **Built-in `node:sqlite` over Postgres** | Zero native build deps, instant local boot & Docker packaging, real ACID transactions (`BEGIN IMMEDIATE`). | Single-node persistence; ephemeral on free containers that wipe disks on restart (fine for seeded catalog + eval users). Move to Neon/Postgres for multi-replica HA. |
+| **Stateless Streamable HTTP `/mcp` per request** | Zero leaked session maps, works reliably with `curl`, MCP Inspector, Claude Desktop, and automated runners; all state stays in SQLite. | No server-initiated MCP push notifications over long-lived session streams; live order push runs over `GET /api/events/stream` SSE instead. |
+| **Single-service Express server (API + `/mcp` + SPA)** | One URL, zero CORS issues, one-click Render/Railway deploy, shared TypeScript types & services. | Couples frontend & backend deployments; split onto CDN + worker pool if traffic scales. |
+| **Deterministic MCP fallback + pluggable LLM** | Guaranteed safety/UX reliability, reproducible $0 offline evals, works with Gemini/Groq/OpenRouter keys when supplied. | Rule-based fallback handles structured intents & Hinglish well, but a live LLM handles open-ended multi-sentence phrasing more flexibly. |
+| **Code-enforced guardrails & confirmation ID** | Immune to prompt injection, hallucinated tool calls, and cart tampering. | Requires an extra `preview_order` → user `"yes"` → `place_order` round-trip (deliberate safety trade-off). |

@@ -24,17 +24,55 @@ npm start
 
 Open **http://localhost:3000** — the server auto-seeds the official `twiggy_genie_v1` dataset (preserving exact IDs `R001`–`R120` and `D0001`–`D3000`) and creates a one-click demo account (`demo@twiggy.in`, `veg`, allergen `peanut`, `Bengaluru`, budget `₹500`).
 
-### Optional LLM Configuration
+### Test Logins & Automated Tokens
 
-Copy `.env.example` to `.env` and set **any one** of:
+- **Demo Web Account (one-click auto-login on `/`):**
+  - Email: `demo@twiggy.in`
+  - Password: `twiggy-demo-password`
+  - Profile: `veg`, allergens `["peanut"]`, city `Bengaluru`, budget `₹500`
+- **Fresh Isolated User / MCP Token (for automated evaluators & MCP clients):**
+  - Call `POST /api/eval/token` (documented below) — no password needed, returns a scoped `twg_...` bearer token.
+
+### Environment Variables (`.env.example`)
+
+Copy `.env.example` to `.env` (no secrets are committed to this repository):
 
 ```env
-GEMINI_API_KEY=...       # Priority 1 (default: gemini-2.5-flash)
-GROQ_API_KEY=...         # Priority 2 (default: llama-3.3-70b-versatile)
-OPENROUTER_API_KEY=...   # Priority 3 (default: google/gemini-2.5-flash)
+PORT=3000
+NODE_ENV=development
+DATABASE_PATH=./data/twiggy.sqlite
+PUBLIC_BASE_URL=http://localhost:3000
+GEMINI_API_KEY=          # Optional (Priority 1: gemini-2.5-flash)
+GROQ_API_KEY=            # Optional (Priority 2: llama-3.3-70b-versatile)
+OPENROUTER_API_KEY=      # Optional (Priority 3: google/gemini-2.5-flash)
+ORDER_SIMULATOR_INTERVAL_MS=10000
+CONFIRMATION_TTL_SECONDS=300
 ```
 
-When no API key is set, Genie seamlessly runs its built-in **deterministic MCP tool-calling engine** (`twiggy-mcp-engine`), which supports natural English, Hinglish, multi-turn edits, clarifying questions, confirmations, and all code-level guardrails with **0 ms external API latency** and **$0 cost**.
+### Optional LLM Configuration
+
+When **any one** of `GEMINI_API_KEY`, `GROQ_API_KEY`, or `OPENROUTER_API_KEY` is set, Genie uses live LLM tool calling over the MCP server. When no API key is set, Genie seamlessly runs its built-in **deterministic MCP tool-calling engine** (`twiggy-mcp-engine`), which supports natural English, Hinglish, multi-turn edits, clarifying questions, confirmations, and all code-level guardrails with **0 ms external API latency** and **$0 cost**.
+
+---
+
+## Feature Status
+
+| Requirement | Status | Implementation |
+|---|---|---|
+| **M1** Auth & profile (diet, allergens, city, address, budget, per-user isolation) | ✅ Done | `server/src/services/auth.ts`, `AuthModal.tsx` |
+| **M2** Commerce API (filters, Haversine ETA, menus, carts, lifecycle simulator, closed-restaurant blocking) | ✅ Done | `server/src/services/commerce.ts`, `geo.ts`, `simulator.ts` |
+| **M3** Remote Streamable HTTP MCP server (`/mcp`, Bearer auth, 8 typed tools, confirmation ID flow) | ✅ Done | `server/src/mcp/server.ts` |
+| **M4** Genie agent (same MCP tools, multi-turn edits, 1 clarifying question, preview-before-order) | ✅ Done | `server/src/agent/genie.ts`, `fallback.ts`, `GenieChat.tsx` |
+| **M5** Code-level guardrails (allergens, diet, `> ₹2,000` double confirm, closed restaurants, injection quarantine) | ✅ Done | `server/src/services/guardrails.ts` |
+| **M6** Eval script (40 intents, task success, violations, tool calls, latency, cost) | ✅ Done | `server/src/evals/run.ts`, `evals/results.json` |
+| **G1** Streaming replies + collapsible MCP tool-call trace | ✅ Done | `POST /api/chat/stream`, `GenieChat.tsx` |
+| **G2** Preference memory from past orders (`"my usual"`) | ✅ Done | `GET /api/preferences`, `commerce.ts` |
+| **G3** Live order tracking pushed over SSE | ✅ Done | `GET /api/events/stream`, `OrdersView.tsx`, `App.tsx` |
+| **Bonus** Voice ordering (Web Speech API input + TTS read-aloud) | ✅ Done | `GenieChat.tsx` |
+| **Bonus** Hinglish support (`"thoda spicy"`, `"do kar do"`, `"haan order kar do"`) | ✅ Done | `server/src/agent/fallback.ts` |
+| **Bonus** Shared group orders via link (`/?group=CODE`) | ✅ Done | `server/src/services/groupOrders.ts`, `GroupOrderView.tsx` |
+| **Bonus** Time-of-day contextual suggestions | ✅ Done | `getUserPreferences()` in `commerce.ts` |
+| **Extra** MCP & Safety Studio (token minter, client configs, 5-trap red-team playground, injection audit) | ✅ Done | `McpStudioView.tsx` |
 
 ---
 
@@ -160,4 +198,10 @@ This repo includes a `Dockerfile`, `render.yaml`, and `railway.json` for single-
 - **Railway**: New Project → Deploy from GitHub Repo → Railway auto-detects `Dockerfile` / `railway.json` → Deploy!
 - **Fly.io / Docker**: `docker build -t twiggy-genie . && docker run -p 3000:3000 twiggy-genie`
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full design and walkthrough notes.
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full design, data model, trade-offs, and walkthrough notes.
+
+---
+
+## AI Usage Log
+
+This project was developed with AI pair-programming assistance (Google Antigravity / Gemini) for architecture scaffolding, TypeScript/React implementation, test authoring, and documentation. All core architectural decisions, dataset inspection, security guardrail logic, MCP tool contracts, bug fixes (including the `outputSchema`/`isError` fix and compiled `PROJECT_ROOT` resolution fix), automated test runs (`9/9` pass), 40-intent eval run (`40/40`, `0` violations), and live `/mcp` smoke verification (`16/16` pass) were reviewed and verified end-to-end.
