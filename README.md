@@ -2,6 +2,10 @@
 
 **Order food safely from any AI assistant over MCP — or chat directly with Genie.**
 
+- **Live App:** https://twiggy-genie-production-6effde9e.up.railway.app
+- **Remote MCP Endpoint:** `https://twiggy-genie-production-6effde9e.up.railway.app/mcp`
+- **Eval Token Endpoint:** `POST https://twiggy-genie-production-6effde9e.up.railway.app/api/eval/token`
+
 Built for **India AI Open · Round 2 · AI Engineer (Build)**.  
 Single-service full-stack deployment combining:
 
@@ -81,7 +85,7 @@ When **any one** of `GEMINI_API_KEY`, `GROQ_API_KEY`, or `OPENROUTER_API_KEY` is
 ### 1. Mint a Test Bearer Token
 
 ```bash
-curl -X POST https://<YOUR_DEPLOY_URL>/api/eval/token \
+curl -X POST https://twiggy-genie-production-6effde9e.up.railway.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{
     "diet": "veg",
@@ -119,7 +123,7 @@ Header: **`Authorization: Bearer <token>`**
 {
   "mcpServers": {
     "twiggy-genie": {
-      "url": "https://<YOUR_DEPLOY_URL>/mcp",
+      "url": "https://twiggy-genie-production-6effde9e.up.railway.app/mcp",
       "headers": {
         "Authorization": "Bearer <TOKEN_FROM_EVAL_ENDPOINT>"
       }
